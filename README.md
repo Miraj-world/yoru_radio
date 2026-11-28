@@ -17,6 +17,7 @@ Each mood has its own animated scene, generated music and ambient sounds:
 | Beach night | Moonlit ocean, shimmering moon path, swaying palm | Soft brushes, rolling waves |
 | Night train | City lights streaking past, swaying hand straps | Upbeat lofi, track clacks and rumble |
 | Rainy café | Rainy street bokeh, pendant lamps, steaming cup | Jazzy chords, café murmur, rain |
+| Pink halo | Pink cloud bank, glowing halo ring, birds, leafy silhouettes | Dreamy chords, breeze, crickets |
 
 ## Art styles
 

@@ -248,6 +248,8 @@ const MOODS = [
    prog:[[57,60,64,67],[53,57,60,64],[55,59,62,65],[52,55,59,62]], amb:{train:1, city:.15}},
   {id:'cafe', name:'Rainy café', acc:'#ffc28a', bpm:76, swing:.62, kit:'brush', voice:'keys', lp:2800, mel:.24,
    prog:[[48,51,55,58],[53,57,60,63],[46,50,53,57],[43,50,53,58]], amb:{cafe:1, rain:.45}},
+  {id:'halo', name:'Pink halo', acc:'#ff9ab0', bpm:72, swing:.58, kit:'lofi', voice:'keys', lp:2500, mel:.2,
+   prog:[[56,60,63,67],[53,56,60,63],[49,53,56,60],[51,55,58,60]], amb:{wind:.35, night:.3}},
 ];
 const byId = id => MOODS.find(m => m.id === id) || MOODS[0];
 function autoMood(h) { return h >= 6 && h < 12 ? 'drive' : h < 17 && h >= 12 ? 'roof' : h >= 17 && h < 20 ? 'rain' : h >= 20 && h < 23 ? 'study' : (h >= 23 || h < 2) ? 'cabin' : 'space'; }
@@ -753,6 +755,81 @@ SC.cafe = {
     const top = s.dy - s.cw*.85;
     c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 3; c.lineCap = 'round';
     for (let k = 0; k < 2; k++) { c.beginPath(); for (let j = 0; j <= 18; j++) { const yy = top - 6 - j*s.cw*.12, xx = s.cx + s.cw*(.35 + k*.3) + Math.sin(j*.5 - t*1.5 + k*2)*s.cw*.12; j ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); }
+  }
+};
+
+
+SC.halo = {
+  init() {
+    const r = rng(91), m = Math.min(W, H), u = m/800, hx = W*.42, hy = H*.36, hr = m*.085;
+    const sky = layer(c => {
+      c.fillStyle = vgrad(c, 0, H, ['#303a60', '#4d4870', '#85577d', '#d26a86']); c.fillRect(0, 0, W, H);
+      for (let i = 0; i < 110; i++) { c.fillStyle = `rgba(255,255,255,${.25 + r()*.55})`; c.fillRect(r()*W, r()*H*.5, 1.4, 1.4); }
+      glow(c, hx, hy, hr*4.5, 'rgba(255,150,175,.28)');
+    });
+    const puffs = (c, n, x0, x1, y0, y1, rmin, rmax, rr) => {
+      c.fillStyle = '#ef6d87';
+      for (let i = 0; i < n; i++) {
+        const y = y0 + rr()*(y1 - y0), x = x0 + rr()*(x1 - x0) + (1 - (y - y0)/(y1 - y0))*(x1 - x0)*.25, rad = m*(rmin + rr()*(rmax - rmin));
+        c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill();
+      }
+      c.globalCompositeOperation = 'source-atop';
+      c.fillStyle = vgrad(c, y0 - m*.1, y1 + m*.1, ['#ffc2c8', '#f6798f', '#c8506f']); c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+      for (let i = 0; i < n*.15; i++) glow(c, x0 + rr()*(x1 - x0), y0 + rr()*(y1 - y0)*.6, m*(rmin + rr()*rmax)*1.6, 'rgba(255,220,225,.22)');
+      c.globalCompositeOperation = 'source-over';
+    };
+    const mass = layer(c => { puffs(c, 150, W*.64, W*1.05, H*.1, H*.95, .03, .075, r); }, W, H, .35);
+    const r2 = rng(17);
+    const drift = [0, 1, 2].map(i => ({cv:layer(c => puffs(c, 34, m*.08, m*.52, m*.08, m*.14, .015, .032, r2), m*.6, m*.22, .45), x:W*(i*.38 - .25), y:H*(.32 + i*.1) - m*.1, v:(5 + i*3)*u}));
+    const fg = layer(c => {
+      const ink = '#191329';
+      c.strokeStyle = ink; c.fillStyle = ink; c.lineCap = 'round';
+      const pole = (x, top, w) => { c.fillRect(x - w/2, top, w, H - top); };
+      pole(W*.14, H*.3, Math.max(6, W*.011)); c.fillRect(W*.14 - W*.05, H*.335, W*.1, Math.max(4, H*.006)); c.fillRect(W*.14 - W*.035, H*.37, W*.07, Math.max(3, H*.005));
+      pole(W*.2, H*.18, 2.5); pole(W*.06, H*.55, Math.max(4, W*.008)); pole(W*.86, H*.5, Math.max(4, W*.007));
+      c.lineWidth = 1.4;
+      for (const [y, d] of [[H*.338, H*.05], [H*.372, H*.06]]) {
+        c.beginPath(); c.moveTo(W*.09, y); c.quadraticCurveTo(-W*.05, y + d*.6, -W*.2, y + d*.2); c.stroke();
+        c.beginPath(); c.moveTo(W*.19, y); c.quadraticCurveTo(W*.52, y + d*1.4, W*.86, H*.52); c.stroke();
+      }
+      const fr = rng(23);
+      for (let k = 0; k < 18; k++) {
+        const cx = (k/17)*W*1.05 - W*.02, cy = H*(.86 + fr()*.06), spread = m*(.07 + fr()*.08);
+        c.beginPath(); c.ellipse(cx, cy + spread*.3, spread*1.25, spread*.85, 0, 0, 7); c.fill();
+        for (let j = 0; j < 70; j++) {
+          const a = -Math.PI*(.05 + fr()*.9), d = spread*(.6 + fr()*1.1), x = cx + Math.cos(a)*d*1.25, y = cy + spread*.3 + Math.sin(a)*d*.95, sz = (8 + fr()*10)*u;
+          c.beginPath(); c.ellipse(x, y, sz*.45, sz, a + Math.PI/2 + (fr() - .5)*.8, 0, 7); c.fill();
+        }
+      }
+      c.fillRect(0, H*.94, W, H*.06);
+    });
+    const sprigs = Array.from({length:7}, (_, i) => ({x:W*(.08 + i*.14 + R(-.03, .03)), y:H*R(.76, .82), L:m*R(.06, .1), p:Math.random()*7}));
+    return {sky, mass, drift, fg, sprigs, hx, hy, hr, u, birds:null, nextBirds:3, tw:twinkles(18, 0, 0, W, H*.4)};
+  },
+  draw(c, s, t, dt) {
+    c.drawImage(s.sky, 0, 0, W, H); drawTwinkles(c, s.tw, t);
+    const pulse = 1 + .04*Math.sin(t*.8);
+    c.globalCompositeOperation = 'lighter';
+    glow(c, s.hx, s.hy, s.hr*2.2*pulse, 'rgba(255,200,215,.35)');
+    c.globalCompositeOperation = 'source-over';
+    c.save(); c.shadowColor = 'rgba(255,210,225,.95)'; c.shadowBlur = 18*pulse; c.strokeStyle = '#fff4f6'; c.lineWidth = Math.max(2.5, s.hr*.045);
+    c.beginPath(); c.arc(s.hx, s.hy, s.hr, 0, 7); c.stroke(); c.restore();
+    c.drawImage(s.mass, 0, Math.sin(t*.07)*6, W, H);
+    const m = Math.min(W, H);
+    for (const d of s.drift) { d.x += d.v*dt; if (d.x > W) d.x = -m*.6; c.drawImage(d.cv, d.x, d.y, m*.6, m*.22); }
+    s.nextBirds -= dt;
+    if (s.nextBirds < 0 && !s.birds) { s.birds = {x:-40, y:H*R(.25, .55), n:3 + Math.floor(Math.random()*5)}; s.nextBirds = R(10, 20); }
+    if (s.birds) {
+      const b = s.birds; b.x += 45*dt; c.strokeStyle = '#3a2440'; c.lineWidth = 1.8;
+      for (let i = 0; i < b.n; i++) { const x = b.x - i*22, y = b.y + Math.sin(i*1.7)*14, f = Math.sin(t*7 + i)*4; c.beginPath(); c.moveTo(x - 7, y - f); c.lineTo(x, y); c.lineTo(x + 7, y - f); c.stroke(); }
+      if (b.x - b.n*22 > W) s.birds = null;
+    }
+    c.drawImage(s.fg, 0, 0, W, H);
+    c.fillStyle = '#191329';
+    for (const p of s.sprigs) {
+      const sw = Math.sin(t*.9 + p.p)*.06;
+      for (let j = 0; j < 6; j++) { const u2 = j/6, x = p.x + Math.sin(sw)*p.L*u2, y = p.y - p.L*u2; c.beginPath(); c.ellipse(x + (j % 2 ? 6 : -6)*s.u, y, 5*s.u, 12*s.u, (j % 2 ? .8 : -.8) + sw, 0, 7); c.fill(); }
+    }
   }
 };
 
