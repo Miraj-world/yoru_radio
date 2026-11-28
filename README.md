@@ -64,7 +64,7 @@ Rooms use [Supabase Realtime](https://supabase.com/docs/guides/realtime) broadca
 ## Features
 
 - Lofi beats generated live with the Web Audio API, so they never loop exactly
-- Three sound sources: lofi beats, ambience only, or your own songs (stored in the browser)
+- Sound sources: lofi beats, ambience only, YouTube, or **My songs**, a saved list that mixes audio files from your device with YouTube Music song links
 - Separate music and ambience volume
 - "Auto by time" picks a mood for the time of day
 - Big clock, 25/5 focus timer with a chime, 30/60/90-minute sleep timer

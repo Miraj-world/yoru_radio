@@ -134,7 +134,7 @@ body.idle #tapHint{opacity:.5}
 #ytWrap iframe{width:100%;height:100%;border:0;display:block}
 #ytHint{position:fixed;transform:translateX(-50%);margin:0;pointer-events:none}
 #ytBox{display:grid;gap:8px}
-#ytLink{flex:1 1 240px;font:600 16px "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;min-height:44px;padding:0 16px}
+#ytLink,#songLink{flex:1 1 240px;font:600 16px "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;min-height:44px;padding:0 16px}
 #ytRecent button{max-width:240px;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:44px;font-weight:600}
 #intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,rgba(60,30,90,.55),rgba(18,10,26,.92) 70%);cursor:pointer}
 #intro h1{font:800 clamp(44px,8vw,80px)/1.05 "M PLUS Rounded 1c",system-ui,sans-serif;margin:0 0 12px}
@@ -174,7 +174,8 @@ body.idle #tapHint{opacity:.5}
     <div class="row scroll" id="ytRecent" hidden></div>
   </div>
   <div class="row" id="trackRow" hidden>
-    <label class="btn" for="file">Add songs</label><input type="file" id="file" accept="audio/*" multiple>
+    <label class="btn" for="file">Add from iPad</label><input type="file" id="file" accept="audio/*" multiple>
+    <input id="songLink" type="url" inputmode="url" autocomplete="off" placeholder="or paste a YouTube Music link"><button id="songLinkAdd" class="on">Add &amp; play</button>
     <button id="nextSong">Next</button><button id="clearSongs">Clear</button>
     <span id="songName">No songs yet. Add some from your iPad.</span>
   </div>
@@ -1059,17 +1060,25 @@ function ambStep(t, e8) {
 }
 
 /* ================= songs ================= */
-let tracks = [], ti = 0, url = null, db = null;
+let tracks = [], ti = 0, url = null, db = null, curYT = false;
 function openDB() { return new Promise(res => { try { const q = indexedDB.open('yoru', 2); q.onupgradeneeded = () => { const d = q.result; if (!d.objectStoreNames.contains('tracks')) d.createObjectStore('tracks', {keyPath:'id', autoIncrement:true}); if (!d.objectStoreNames.contains('adhan')) d.createObjectStore('adhan'); }; q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }); }
 async function loadTracks() {
   db = await openDB(); if (!db) return; loadAdhan();
-  try { const q = db.transaction('tracks').objectStore('tracks').getAll(); q.onsuccess = () => { tracks = q.result.map(x => ({name:x.name, blob:x.blob})); showSong(); if (st.src === 'tracks' && playing && tracks.length) playSong(0); }; } catch (e) {}
+  try { const q = db.transaction('tracks').objectStore('tracks').getAll(); q.onsuccess = () => { tracks = q.result.map(x => ({id:x.id, name:x.name, blob:x.blob, yt:x.yt})); showSong(); if (st.src === 'tracks' && playing && tracks.length) playSong(0); }; } catch (e) {}
 }
 function showSong() { $('songName').textContent = tracks.length ? (au && au.src && !au.paused ? 'Now playing: ' : '') + tracks[ti % tracks.length].name + ` (${(ti % tracks.length) + 1} of ${tracks.length})` : 'No songs yet. Add some from your iPad.'; }
 function playSong(i) {
   if (!tracks.length || !au) return;
   ti = ((i % tracks.length) + tracks.length) % tracks.length;
-  if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(tracks[ti].blob);
+  const tr = tracks[ti];
+  if (tr.yt) {
+    au.pause(); curYT = true; placeScreen(); showSong();
+    ytEnsure().then(p => { ytSuppress = Date.now() + 1500; p.loadVideoById(tr.yt); p.setVolume(st.vm); hintSoon(); })
+      .catch(() => { $('songName').textContent = 'YouTube songs play in the app at miraj-world.github.io/yoru_radio.'; });
+    return;
+  }
+  if (curYT) { curYT = false; placeScreen(); if (ytP) { ytSuppress = Date.now() + 1500; try { ytP.pauseVideo(); } catch (e) {} } }
+  if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(tr.blob);
   au.src = url; au.play().then(showSong).catch(showSong); showSong();
 }
 $('file').addEventListener('change', e => {
@@ -1080,7 +1089,16 @@ $('file').addEventListener('change', e => {
   showSong();
 });
 $('nextSong').onclick = () => playSong(ti + 1);
-$('clearSongs').onclick = () => { tracks = []; if (au) { au.pause(); au.removeAttribute('src'); } if (db) try { db.transaction('tracks', 'readwrite').objectStore('tracks').clear(); } catch (e) {} showSong(); };
+$('songLinkAdd').onclick = () => {
+  const p = parseYT($('songLink').value);
+  if (!p || !p.v) { $('songName').textContent = p && p.list ? 'That is a playlist. Paste one song here, or use the YouTube source for playlists.' : "That doesn't look like a YouTube or YouTube Music song link."; return; }
+  $('songLink').value = '';
+  const t = {name:'YouTube song', yt:p.v}; tracks.push(t);
+  if (db) try { const q = db.transaction('tracks', 'readwrite').objectStore('tracks').add({name:t.name, yt:t.yt}); q.onsuccess = () => { t.id = q.result; }; } catch (e) {}
+  if (st.src !== 'tracks') { ti = tracks.length - 1; setSrc('tracks'); } else playSong(tracks.length - 1);
+};
+$('songLink').addEventListener('keydown', e => { if (e.key === 'Enter') $('songLinkAdd').click(); });
+$('clearSongs').onclick = () => { tracks = []; if (curYT) { curYT = false; placeScreen(); try { ytP.pauseVideo(); } catch (e) {} } if (au) { au.pause(); au.removeAttribute('src'); } if (db) try { db.transaction('tracks', 'readwrite').objectStore('tracks').clear(); } catch (e) {} showSong(); };
 
 /* ================= UI ================= */
 const panel = $('panel');
@@ -1123,7 +1141,7 @@ $('vAmb').oninput = e => { st.va = +e.target.value; setVols(); save(); };
 function setPlaying(p) {
   playing = p; $('bPlay').textContent = p ? 'Pause' : 'Play';
   if (!ac) return;
-  if (p) { keepAlive(); if (ac.resume) ac.resume(); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(1, ac.currentTime, .3); if (st.src === 'tracks' && tracks.length) au.play().catch(() => {}); if (st.src === 'youtube' && room && room.state && room.state.yt) syncYT(room.state.yt); wake(); }
+  if (p) { keepAlive(); if (ac.resume) ac.resume(); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(1, ac.currentTime, .3); if (st.src === 'tracks' && tracks.length) { if (curYT) { try { ytP.playVideo(); } catch (e) {} } else au.play().catch(() => {}); } if (st.src === 'youtube' && room && room.state && room.state.yt) syncYT(room.state.yt); wake(); }
   else { E.run = false; E.anchor = null; master.gain.setTargetAtTime(0, ac.currentTime, .25); au.pause(); if (ka) ka.pause(); if (ytP && !(room && room.state && room.state.yt)) { try { ytP.pauseVideo(); } catch (e) {} } }
 }
 $('bPlay').onclick = () => setPlaying(!playing);
@@ -1347,7 +1365,7 @@ function playAdhan() {
   s.start(); adhanSrc = s; return true;
 }
 function stopAdhan() { if (adhanSrc) { try { adhanSrc.stop(); } catch (e) {} adhanSrc = null; } $('bStop').hidden = true; $('adhanTest').textContent = 'Test adhan'; }
-function duck() { if (!ac) return; ducked = true; musicVol.gain.setTargetAtTime(0, ac.currentTime, .6); ambVol.gain.setTargetAtTime(0, ac.currentTime, .6); if (au && !au.paused) { au.pause(); duckedSong = true; } if (ytP && st.src === 'youtube') { try { if (ytP.getPlayerState() === 1) { ytWasPlaying = true; ytSuppress = Date.now() + 2000; ytP.pauseVideo(); } } catch (e) {} } }
+function duck() { if (!ac) return; ducked = true; musicVol.gain.setTargetAtTime(0, ac.currentTime, .6); ambVol.gain.setTargetAtTime(0, ac.currentTime, .6); if (au && !au.paused) { au.pause(); duckedSong = true; } if (ytP && (st.src === 'youtube' || (st.src === 'tracks' && curYT))) { try { if (ytP.getPlayerState() === 1) { ytWasPlaying = true; ytSuppress = Date.now() + 2000; ytP.pauseVideo(); } } catch (e) {} } }
 function unduck() { clearTimeout(resumeT); if (!ducked) return; ducked = false; setVols(); if (duckedSong && st.src === 'tracks' && playing) au.play().catch(() => {}); duckedSong = false; if (ytWasPlaying) { ytWasPlaying = false; if (room && room.state && room.state.yt) syncYT(room.state.yt); else { try { ytP.playVideo(); } catch (e) {} } } }
 function prayerTime(k, t) {
   $('bname').textContent = LABEL[k]; $('btime').textContent = fmt(t); $('banner').hidden = false;
@@ -1560,8 +1578,13 @@ function ytState(e) {
   const s = e.data;
   if (s === 1) { $('ytHint').hidden = true; clearTimeout(ytHintT); ytStatus(''); rememberYT(); }
   $('ytNext').hidden = !(ytP && ytP.getPlaylist && (ytP.getPlaylist() || []).length > 1);
+  if (st.src === 'tracks' && curYT) {
+    if (s === 1) { const tr = tracks[ti]; try { const title = ytP.getVideoData().title; if (tr && title && tr.name !== title) { tr.name = title.slice(0, 80); if (db && tr.id != null) db.transaction('tracks', 'readwrite').objectStore('tracks').put({id:tr.id, name:tr.name, yt:tr.yt}); } } catch (e) {} showSong(); }
+    if (s === 0 && !ducked) playSong(ti + 1);
+    return;
+  }
   if (Date.now() < ytSuppress || ducked) return;
-  if (room && room.state && (s === 1 || s === 2 || s === 0)) {
+  if (st.src === 'youtube' && room && room.state && (s === 1 || s === 2 || s === 0)) {
     let v = null; try { v = ytP.getVideoData().video_id; } catch (err) {}
     roomPatch({yt:{v, list:null, playing:s === 1, pos:ytP.getCurrentTime() || 0, at:Date.now()}});
   }
@@ -1612,7 +1635,7 @@ setInterval(() => { if (room && room.state && room.state.yt && st.src === 'youtu
 
 /* where the screen sits in each mood */
 function placeScreen() {
-  const wrap = $('ytWrap'), show = st.src === 'youtube';
+  const wrap = $('ytWrap'), show = st.src === 'youtube' || (st.src === 'tracks' && curYT);
   if (!show) { wrap.hidden = true; ytRect = null; return; }
   const sw = Math.round(Math.min(Math.max(W*.3, 356), 640, W - 48)), sh = Math.round(sw*9/16), id = scene;
   let x, y, type;
