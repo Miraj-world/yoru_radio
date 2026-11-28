@@ -30,6 +30,14 @@ Any mood can be shown in any of six styles:
 - **Pixel**: chunky retro pixel art with a reduced palette
 - **Retro VHS**: scanlines, tracking roll, color bleed and a PLAY tag
 
+## YouTube on a screen in the scene
+
+- Choose **YouTube** as the sound source and paste a YouTube or YouTube Music link (a song, video or playlist)
+- The song plays through YouTube's official player, shown on a screen inside the scene: a laptop on the study desk, a wall TV in the café, a billboard on the rooftop, a hanging monitor on the train, and a retro TV everywhere else
+- Recently played songs are saved as quick buttons
+- In a group room, everyone switches to the same video, and play, pause and position stay in sync
+- Some videos can't be embedded (their owners turned it off); the app tells you when that happens
+
 ## Group rooms
 
 Listen together with friends on different devices:

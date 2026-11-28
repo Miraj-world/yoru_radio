@@ -129,6 +129,13 @@ body.idle #tapHint{opacity:.5}
 #rMembers small{color:var(--dim);font-weight:500}
 #rStatus{color:var(--acc);margin:0;font-size:15px}
 .or{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:14px}.or::before,.or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+#ytWrap{position:fixed;background:#000;overflow:hidden}
+#ytWrap[hidden],#ytBox[hidden]{display:none}
+#ytWrap iframe{width:100%;height:100%;border:0;display:block}
+#ytHint{position:fixed;transform:translateX(-50%);margin:0;pointer-events:none}
+#ytBox{display:grid;gap:8px}
+#ytLink{flex:1 1 240px;font:600 16px "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;min-height:44px;padding:0 16px}
+#ytRecent button{max-width:240px;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:44px;font-weight:600}
 #intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,rgba(60,30,90,.55),rgba(18,10,26,.92) 70%);cursor:pointer}
 #intro h1{font:800 clamp(44px,8vw,80px)/1.05 "M PLUS Rounded 1c",system-ui,sans-serif;margin:0 0 12px}
 #intro h1 span{color:var(--acc)}
@@ -140,6 +147,7 @@ body.idle #tapHint{opacity:.5}
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="ytWrap" hidden><div id="ytPlayer"></div></div><p class="pill" id="ytHint" hidden>Tap the video to start the music</p>
 <div id="fx"><i class="grain"></i><i class="scan"></i><i class="roll"></i><i class="vig"></i><i class="bars"></i><i class="tag">PLAY</i></div>
 <div id="dim"></div>
 <div id="hud">
@@ -156,9 +164,14 @@ body.idle #tapHint{opacity:.5}
   <div class="row scroll" id="styles"></div>
   <div class="row">
     <div class="seg" id="src">
-      <button data-s="lofi">Lofi beats</button><button data-s="amb">Ambience only</button><button data-s="tracks">My songs</button>
+      <button data-s="lofi">Lofi beats</button><button data-s="amb">Ambience only</button><button data-s="tracks">My songs</button><button data-s="youtube">YouTube</button>
     </div>
     <button id="bPlay">Pause</button>
+  </div>
+  <div id="ytBox" hidden>
+    <div class="row"><input id="ytLink" type="url" inputmode="url" autocomplete="off" placeholder="Paste a YouTube or YouTube Music link"><button id="ytGo" class="on">Play</button><button id="ytNext" hidden>Next</button></div>
+    <p id="ytStatus" class="note" hidden></p>
+    <div class="row scroll" id="ytRecent" hidden></div>
   </div>
   <div class="row" id="trackRow" hidden>
     <label class="btn" for="file">Add songs</label><input type="file" id="file" accept="audio/*" multiple>
@@ -254,7 +267,7 @@ const MOODS = [
 const byId = id => MOODS.find(m => m.id === id) || MOODS[0];
 function autoMood(h) { return h >= 6 && h < 12 ? 'drive' : h < 17 && h >= 12 ? 'roof' : h >= 17 && h < 20 ? 'rain' : h >= 20 && h < 23 ? 'study' : (h >= 23 || h < 2) ? 'cabin' : 'space'; }
 
-const st = {mood:'rain', auto:false, src:'lofi', vm:70, va:60, dim:true, style:'anime', name:''};
+const st = {mood:'rain', auto:false, src:'lofi', vm:70, va:60, dim:true, style:'anime', name:'', ytRecent:[]};
 let room = null;
 try { const s = JSON.parse(localStorage.getItem('yoru') || '{}'); for (const k in st) if (typeof s[k] === typeof st[k]) st[k] = s[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem('yoru', JSON.stringify(st)); } catch (e) {} };
@@ -860,6 +873,7 @@ function frameLoop(now) {
   const dt = Math.min(.1, (now - (lastT || now))/1000); lastT = now; lastDraw = now;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   if (sstate) SC[scene].draw(ctx, sstate, now/1000, dt);
+  if (ytRect) drawScreen(ctx, now/1000);
   post(now);
   if (snapA > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = snapA; ctx.drawImage(snap, 0, 0); ctx.globalAlpha = 1; snapA -= dt/1.6; }
 }
@@ -1077,6 +1091,7 @@ function applyMood(id) {
   $('moodName').textContent = m.name + (st.auto ? ' (auto)' : '');
   document.querySelectorAll('#moods button').forEach(b => b.classList.toggle('on', st.auto ? b.dataset.m === 'auto' : b.dataset.m === id));
   if (scene !== id) setScene(id);
+  placeScreen();
   if (ac) { if (!E.m) E.m = m; else if (E.m !== m && !(room && room.state)) E.next = m; setAmb(m); }
 }
 $('moods').addEventListener('click', e => {
@@ -1085,10 +1100,17 @@ $('moods').addEventListener('click', e => {
   if (b.dataset.m === 'auto') { st.auto = true; st.mood = autoMood(new Date().getHours()); } else { st.auto = false; st.mood = b.dataset.m; }
   save(); applyMood(st.mood);
 });
-function setSrc(s) {
+function setSrc(s, fromRoom) {
+  const was = st.src;
   st.src = s; save();
   document.querySelectorAll('#src button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
-  $('trackRow').hidden = s !== 'tracks';
+  $('trackRow').hidden = s !== 'tracks'; $('ytBox').hidden = s !== 'youtube';
+  placeScreen();
+  if (s !== 'youtube') { $('ytHint').hidden = true; if (ytP) { ytSuppress = Date.now() + 1500; try { ytP.pauseVideo(); } catch (e) {} } }
+  if (room && room.state && !fromRoom) {
+    if (was === 'youtube' && s !== 'youtube' && room.state.yt) roomPatch({yt:null});
+    if (s === 'youtube' && room.state.yt) syncYT(room.state.yt);
+  }
   if (!ac) return;
   lofiGate.gain.setTargetAtTime(s === 'lofi' ? 1 : 0, ac.currentTime, .4);
   if (s === 'tracks') { if (tracks.length && playing && au.paused) playSong(ti); } else au.pause();
@@ -1096,13 +1118,13 @@ function setSrc(s) {
 }
 $('src').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSrc(b.dataset.s); });
 $('vMusic').value = st.vm; $('vAmb').value = st.va;
-$('vMusic').oninput = e => { st.vm = +e.target.value; setVols(); save(); };
+$('vMusic').oninput = e => { st.vm = +e.target.value; setVols(); save(); try { if (ytP) ytP.setVolume(st.vm); } catch (err) {} };
 $('vAmb').oninput = e => { st.va = +e.target.value; setVols(); save(); };
 function setPlaying(p) {
   playing = p; $('bPlay').textContent = p ? 'Pause' : 'Play';
   if (!ac) return;
-  if (p) { keepAlive(); if (ac.resume) ac.resume(); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(1, ac.currentTime, .3); if (st.src === 'tracks' && tracks.length) au.play().catch(() => {}); wake(); }
-  else { E.run = false; E.anchor = null; master.gain.setTargetAtTime(0, ac.currentTime, .25); au.pause(); if (ka) ka.pause(); }
+  if (p) { keepAlive(); if (ac.resume) ac.resume(); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(1, ac.currentTime, .3); if (st.src === 'tracks' && tracks.length) au.play().catch(() => {}); if (st.src === 'youtube' && room && room.state && room.state.yt) syncYT(room.state.yt); wake(); }
+  else { E.run = false; E.anchor = null; master.gain.setTargetAtTime(0, ac.currentTime, .25); au.pause(); if (ka) ka.pause(); if (ytP && !(room && room.state && room.state.yt)) { try { ytP.pauseVideo(); } catch (e) {} } }
 }
 $('bPlay').onclick = () => setPlaying(!playing);
 
@@ -1325,8 +1347,8 @@ function playAdhan() {
   s.start(); adhanSrc = s; return true;
 }
 function stopAdhan() { if (adhanSrc) { try { adhanSrc.stop(); } catch (e) {} adhanSrc = null; } $('bStop').hidden = true; $('adhanTest').textContent = 'Test adhan'; }
-function duck() { if (!ac) return; ducked = true; musicVol.gain.setTargetAtTime(0, ac.currentTime, .6); ambVol.gain.setTargetAtTime(0, ac.currentTime, .6); if (au && !au.paused) { au.pause(); duckedSong = true; } }
-function unduck() { clearTimeout(resumeT); if (!ducked) return; ducked = false; setVols(); if (duckedSong && st.src === 'tracks' && playing) au.play().catch(() => {}); duckedSong = false; }
+function duck() { if (!ac) return; ducked = true; musicVol.gain.setTargetAtTime(0, ac.currentTime, .6); ambVol.gain.setTargetAtTime(0, ac.currentTime, .6); if (au && !au.paused) { au.pause(); duckedSong = true; } if (ytP && st.src === 'youtube') { try { if (ytP.getPlayerState() === 1) { ytWasPlaying = true; ytSuppress = Date.now() + 2000; ytP.pauseVideo(); } } catch (e) {} } }
+function unduck() { clearTimeout(resumeT); if (!ducked) return; ducked = false; setVols(); if (duckedSong && st.src === 'tracks' && playing) au.play().catch(() => {}); duckedSong = false; if (ytWasPlaying) { ytWasPlaying = false; if (room && room.state && room.state.yt) syncYT(room.state.yt); else { try { ytP.playVideo(); } catch (e) {} } } }
 function prayerTime(k, t) {
   $('bname').textContent = LABEL[k]; $('btime').textContent = fmt(t); $('banner').hidden = false;
   if (P.adhan && P.on[k] && ac) {
@@ -1421,7 +1443,7 @@ async function joinRoom(code, create) {
   if (room) leaveRoom();
   const me = {id:myId, name, joinedAt:Date.now()};
   room = {code, me, members:[me], state:null, t:null, creating:create};
-  if (create) room.state = {v:Date.now(), mood:st.mood, startAt:Date.now() + 700, seed:(Math.random()*2**31)|0, focus:{run:false, mode:'focus', left:1500, endsAt:0}};
+  if (create) room.state = {v:Date.now(), mood:st.mood, startAt:Date.now() + 700, seed:(Math.random()*2**31)|0, focus:{run:false, mode:'focus', left:1500, endsAt:0}, yt:null};
   rStatus(create ? 'Opening your room…' : `Joining ${code}…`); renderRoom();
   const h = {
     msg:d => {
@@ -1446,9 +1468,12 @@ async function joinRoom(code, create) {
 }
 const amOldest = () => room.members.length === 0 || room.members[0].id === myId;
 function applyRoomState(s) {
+  const prevYt = room.state && room.state.yt;
   room.state = s; room.creating = false;
   st.auto = false; if (st.mood !== s.mood) { st.mood = s.mood; save(); }
   applyMood(s.mood); rStatus(''); renderRoom(); tick();
+  if (s.yt) { if (st.src !== 'youtube') setSrc('youtube', true); syncYT(s.yt); }
+  else if (prevYt && st.src === 'youtube') setSrc('lofi', true);
 }
 function roomPatch(patch) {
   if (!room || !room.state) return;
@@ -1492,6 +1517,148 @@ $('rShare').onclick = async () => {
 };
 if (window.YORU_LOCAL_ROOMS) window.__y = {E, fview, get room() { return room; }};
 { const m = location.hash.match(/^#room-([A-Za-z]{4}\d{3})$/); if (m) { const c = normCode(m[1]); if (c) { $('rJoinCode').value = c; window.__pendingRoom = c; } } }
+
+/* ================= YouTube ================= */
+let ytP = null, ytReadyP = null, ytPlayerP = null, ytSuppress = 0, ytWasPlaying = false, ytList = null, ytRect = null, ytHintT = null;
+function parseYT(link) {
+  const t = String(link || '').trim(); if (!t) return null;
+  let u; try { u = new URL(/^https?:\/\//i.test(t) ? t : 'https://' + t); } catch (e) { return /^[\w-]{11}$/.test(t) ? {v:t, list:null} : null; }
+  if (!/(^|\.)youtube\.com$|(^|\.)youtu\.be$/i.test(u.hostname)) return null;
+  let v = u.searchParams.get('v'); const list = u.searchParams.get('list');
+  if (!v && /youtu\.be$/i.test(u.hostname)) v = u.pathname.slice(1, 12);
+  if (!v) { const m = u.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{11})/); if (m) v = m[1]; }
+  if (v && !/^[\w-]{11}$/.test(v)) v = null;
+  if (!v && !list) return null;
+  return {v:v || null, list:list || null};
+}
+function ytApi() {
+  if (ytReadyP) return ytReadyP;
+  ytReadyP = new Promise((res, rej) => {
+    if (window.YT && window.YT.Player) return res();
+    window.onYouTubeIframeAPIReady = res;
+    loadScript('https://www.youtube.com/iframe_api').catch(rej);
+    setTimeout(() => rej(new Error('timeout')), 15000);
+  });
+  ytReadyP.catch(() => { ytReadyP = null; });
+  return ytReadyP;
+}
+function ytEnsure() {
+  if (ytPlayerP) return ytPlayerP;
+  ytPlayerP = ytApi().then(() => new Promise(res => {
+    const vars = {playsinline:1, rel:0, modestbranding:1};
+    if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+    ytP = new YT.Player('ytPlayer', {width:'100%', height:'100%', playerVars:vars, events:{
+      onReady:() => { try { ytP.setVolume(st.vm); } catch (e) {} res(ytP); },
+      onStateChange:ytState, onError:ytErr
+    }});
+  }));
+  ytPlayerP.catch(() => { ytPlayerP = null; });
+  return ytPlayerP;
+}
+const ytStatus = msg => { $('ytStatus').textContent = msg; $('ytStatus').hidden = !msg; };
+function ytState(e) {
+  const s = e.data;
+  if (s === 1) { $('ytHint').hidden = true; clearTimeout(ytHintT); ytStatus(''); rememberYT(); }
+  $('ytNext').hidden = !(ytP && ytP.getPlaylist && (ytP.getPlaylist() || []).length > 1);
+  if (Date.now() < ytSuppress || ducked) return;
+  if (room && room.state && (s === 1 || s === 2 || s === 0)) {
+    let v = null; try { v = ytP.getVideoData().video_id; } catch (err) {}
+    roomPatch({yt:{v, list:null, playing:s === 1, pos:ytP.getCurrentTime() || 0, at:Date.now()}});
+  }
+}
+function ytErr(e) {
+  const c = e && e.data;
+  ytStatus(c === 101 || c === 150 ? "This video's owner doesn't allow it to play inside other apps. Try another link." : c === 2 ? "That link doesn't point to a video." : "YouTube couldn't play that one. Try another link.");
+}
+function rememberYT() {
+  try {
+    const d = ytP.getVideoData(); if (!d || !d.video_id) return;
+    const list = (st.ytRecent || []).filter(x => x.v !== d.video_id);
+    list.unshift({v:d.video_id, title:(d.title || 'YouTube video').slice(0, 80)}); st.ytRecent = list.slice(0, 6); save(); renderRecent();
+  } catch (e) {}
+}
+function renderRecent() {
+  const box = $('ytRecent'); box.textContent = '';
+  for (const r of st.ytRecent || []) { const b = document.createElement('button'); b.textContent = r.title; b.title = r.title; b.dataset.v = r.v; box.append(b); }
+  box.hidden = !(st.ytRecent || []).length;
+}
+async function ytOpen(p, fromRoom) {
+  if (!p) { ytStatus('Paste a link from YouTube or YouTube Music.'); return; }
+  if (st.src !== 'youtube') setSrc('youtube', true);
+  ytStatus('Loading…');
+  let pl; try { pl = await ytEnsure(); } catch (e) { ytStatus("YouTube couldn't load here. Use the app at miraj-world.github.io/yoru_radio."); return; }
+  ytStatus('');
+  if (room && room.state && !fromRoom) { roomPatch({yt:{v:p.v, list:p.v ? null : p.list, playing:true, pos:0, at:Date.now() + 400}}); return; }
+  ytSuppress = Date.now() + 1500;
+  if (p.v) pl.loadVideoById(p.v); else pl.loadPlaylist({list:p.list, listType:'playlist'});
+  pl.setVolume(st.vm); hintSoon();
+}
+function hintSoon() { clearTimeout(ytHintT); ytHintT = setTimeout(() => { try { if (ytP.getPlayerState() !== 1) $('ytHint').hidden = false; } catch (e) {} }, 2500); }
+async function syncYT(y) {
+  if (!y) return;
+  let p; try { p = await ytEnsure(); } catch (e) { ytStatus("YouTube couldn't load here. Use the app at miraj-world.github.io/yoru_radio."); return; }
+  if (ducked) return;
+  const exp = Math.max(0, y.playing ? y.pos + (Date.now() - y.at)/1000 : y.pos);
+  let cur = null; try { cur = p.getVideoData().video_id; } catch (e) {}
+  ytSuppress = Date.now() + 2500;
+  if (!y.v && y.list) { if (!cur) { p.loadPlaylist({list:y.list, listType:'playlist'}); hintSoon(); } return; }
+  if (y.v && cur !== y.v) { if (y.playing) { p.loadVideoById(y.v, exp); hintSoon(); } else p.cueVideoById(y.v, exp); return; }
+  if (Math.abs((p.getCurrentTime() || 0) - exp) > 2) p.seekTo(exp, true);
+  const ps = p.getPlayerState();
+  if (y.playing && ps !== 1 && ps !== 3) { p.playVideo(); hintSoon(); }
+  if (!y.playing && ps === 1) p.pauseVideo();
+}
+setInterval(() => { if (room && room.state && room.state.yt && st.src === 'youtube' && ytP) syncYT(room.state.yt); }, 5000);
+
+/* where the screen sits in each mood */
+function placeScreen() {
+  const wrap = $('ytWrap'), show = st.src === 'youtube';
+  if (!show) { wrap.hidden = true; ytRect = null; return; }
+  const sw = Math.round(Math.min(Math.max(W*.3, 356), 640, W - 48)), sh = Math.round(sw*9/16), id = scene;
+  let x, y, type;
+  if (id === 'study') { type = 'laptop'; x = W*.6 - sw/2; y = H*.8 - sh - H*.04; }
+  else if (id === 'cafe') { type = 'wall'; x = W*.92 - sw; y = H*.17; }
+  else if (id === 'roof') { type = 'billboard'; x = W*.66 - sw/2; y = H*.6 - sh - H*.05; }
+  else if (id === 'train') { type = 'hang'; x = W*.92 - sw; y = H*.2; }
+  else { type = 'tv'; x = W*.95 - sw; y = H*.88 - sh - 40; }
+  x = Math.round(Math.min(Math.max(16, x), W - sw - 16)); y = Math.round(Math.min(Math.max(16, y), H - sh - 16));
+  ytRect = {x, y, w:sw, h:sh, type};
+  Object.assign(wrap.style, {left:x + 'px', top:y + 'px', width:sw + 'px', height:sh + 'px'}); wrap.hidden = false;
+  const hint = $('ytHint'); hint.style.left = (x + sw/2) + 'px'; hint.style.top = (y + sh + 22) + 'px';
+}
+function drawScreen(c, t) {
+  const r = ytRect; if (!r) return;
+  const {x, y, w, h, type} = r, b = type === 'laptop' ? 10 : 14;
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.globalCompositeOperation = 'lighter'; glow(c, x + w/2, y + h/2, Math.max(w, h)*.85, 'rgba(150,185,255,.16)'); c.globalCompositeOperation = 'source-over';
+  c.fillStyle = '#120c1e'; c.strokeStyle = '#9aa3ad'; c.lineWidth = 2;
+  if (type === 'billboard') { c.fillRect(x + w*.2 - 5, y + h + b, 10, H*.78 - y - h); c.fillRect(x + w*.8 - 5, y + h + b, 10, H*.78 - y - h); c.fillRect(x - b, y + h + b + 18, w + 2*b, 6); }
+  if (type === 'hang') { c.beginPath(); c.moveTo(x + w*.2, 0); c.lineTo(x + w*.2, y - b); c.moveTo(x + w*.8, 0); c.lineTo(x + w*.8, y - b); c.stroke(); }
+  if (type === 'wall') { c.fillRect(x + w/2 - 7, y - b - 26, 14, 26); }
+  if (type === 'tv') {
+    c.strokeStyle = '#1a1620'; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x + w*.25, y + h + b); c.lineTo(x + w*.18, y + h + b + 30); c.moveTo(x + w*.75, y + h + b); c.lineTo(x + w*.82, y + h + b + 30); c.stroke();
+    const sway = Math.sin(t*.8)*.05; c.lineWidth = 2.5; c.strokeStyle = '#3a3542';
+    c.beginPath(); c.moveTo(x + w/2, y - b); c.lineTo(x + w/2 - Math.sin(.5 + sway)*h*.45, y - b - Math.cos(.5 + sway)*h*.45); c.moveTo(x + w/2, y - b); c.lineTo(x + w/2 + Math.sin(.45 - sway)*h*.42, y - b - Math.cos(.45 - sway)*h*.42); c.stroke();
+  }
+  c.fillStyle = type === 'tv' ? '#2b2632' : type === 'billboard' ? '#1d1630' : '#131118';
+  c.beginPath(); rrp(c, x - b, y - b, w + 2*b, h + 2*b + (type === 'tv' ? 16 : 0), type === 'laptop' ? 10 : 12); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1.5; c.stroke();
+  if (type === 'tv') { c.fillStyle = '#ff5a6a'; c.beginPath(); c.arc(x + w - 6, y + h + b + 3, 3, 0, 7); c.fill(); }
+  if (type === 'laptop') {
+    c.fillStyle = '#3a3842'; c.beginPath(); c.moveTo(x - b - 6, y + h + b); c.lineTo(x + w + b + 6, y + h + b); c.lineTo(x + w + b + 34, y + h + b + H*.03); c.lineTo(x - b - 34, y + h + b + H*.03); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(x - b - 6, y + h + b, w + 2*b + 12, 2);
+  }
+  if (type === 'billboard') { for (const fx of [.25, .75]) { c.globalCompositeOperation = 'lighter'; glow(c, x + w*fx, y - b - 4, 60, 'rgba(255,230,180,.35)'); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#2a2236'; c.fillRect(x + w*fx - 10, y - b - 10, 20, 8); } }
+  c.fillStyle = '#000'; c.fillRect(x, y, w, h);
+}
+$('ytGo').onclick = () => ytOpen(parseYT($('ytLink').value));
+$('ytLink').addEventListener('keydown', e => { if (e.key === 'Enter') $('ytGo').click(); });
+$('ytNext').onclick = () => { try { ytP.nextVideo(); } catch (e) {} };
+$('ytRecent').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ytOpen({v:b.dataset.v, list:null}); });
+renderRecent();
+
+resize = (orig => function () { orig(); placeScreen(); })(resize);
 
 applyStyle(st.style); applyMood(st.mood); setSrc(st.src); tick();
 requestAnimationFrame(frameLoop);
