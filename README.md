@@ -14,6 +14,9 @@ Each mood has its own animated scene, generated music and ambient sounds:
 | Snow cabin | Snowy pine forest, firelight flicker | Soft brushes, crackling fire, wind |
 | Space drift | Ringed planet through a porthole, shooting stars | Dreamy pads, low drone |
 | Rooftop chill | Dusk skyline, clouds, blinking antenna lights | Head-nod lofi, city air |
+| Beach night | Moonlit ocean, shimmering moon path, swaying palm | Soft brushes, rolling waves |
+| Night train | City lights streaking past, swaying hand straps | Upbeat lofi, track clacks and rumble |
+| Rainy café | Rainy street bokeh, pendant lamps, steaming cup | Jazzy chords, café murmur, rain |
 
 ## Art styles
 
@@ -25,6 +28,16 @@ Any mood can be shown in any of six styles:
 - **Watercolor**: soft, bleeding colors on textured paper
 - **Pixel**: chunky retro pixel art with a reduced palette
 - **Retro VHS**: scanlines, tracking roll, color bleed and a PLAY tag
+
+## Prayer times
+
+- A small card under the clock shows the current prayer, a countdown ring to the next one, and its time
+- Times are calculated offline from your location (use your device location or type in coordinates)
+- Methods: ISNA, Muslim World League, Egyptian, Karachi, Umm al-Qura; Standard or Hanafi Asr
+- At prayer time a full-screen animation appears, the music fades out and the adhan plays
+- Load your own adhan audio file once (it's saved in the browser); until then a soft chime plays
+- Turn the adhan on or off for each prayer
+- The app needs to stay open with the screen on for the adhan to play
 
 ## Features
 

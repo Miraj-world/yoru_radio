@@ -61,6 +61,7 @@ body.idle{cursor:none}
 .scroll::-webkit-scrollbar{display:none}
 .scroll>*{flex:none}
 button,.btn{font:700 15px/1 "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center}
+button[hidden]{display:none}
 button.on{background:var(--acc);color:#241030;border-color:transparent}
 button:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .seg{display:inline-flex;background:rgba(255,255,255,.06);border-radius:999px;padding:3px;gap:2px}
@@ -73,6 +74,44 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px;margin:0}
 #file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #tapHint{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);right:20px;font-size:13px;color:var(--dim);opacity:0;transition:opacity 1s;pointer-events:none}
 body.idle #tapHint{opacity:.5}
+#pcard{pointer-events:auto;display:flex;align-items:center;gap:12px;margin-top:12px;padding:8px 18px 8px 8px;border-radius:999px;background:rgba(20,10,35,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;width:max-content;max-width:calc(100vw - 48px);text-shadow:none;color:var(--ink)}
+#pcard svg{width:52px;height:52px;flex:none}
+#pcard .t1{font-size:13px;color:var(--dim)}
+#pcard .t2{font-weight:800;font-size:18px;line-height:1.2}
+#pcard .t2 span{color:var(--acc)}
+#pring{transition:stroke-dashoffset 1s linear}
+#pcard.soon #pring{filter:drop-shadow(0 0 5px var(--acc));animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+.moon{transform-origin:26px 26px;animation:rock 6s ease-in-out infinite}
+@keyframes rock{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+#sheet{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(8,4,16,.6);padding:16px}
+#sheet[hidden],#banner[hidden]{display:none}
+#sheet .card{width:min(580px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#1a1030;border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:18px;display:grid;gap:12px}
+#sheet h2{margin:0;font-size:22px}
+#sheet h3{margin:6px 0 0;font-size:16px;color:var(--dim)}
+.sh{display:flex;justify-content:space-between;align-items:center}
+#ptList{display:grid;gap:2px}
+#ptList div{display:flex;justify-content:space-between;padding:10px 14px;border-radius:12px;font-size:17px}
+#ptList div.now{background:var(--acc);color:#241030;font-weight:800}
+#ptList div.next{box-shadow:inset 0 0 0 2px var(--acc)}
+#ptList b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sheet label:not(.btn){display:flex;flex-direction:column;gap:4px;color:var(--dim);font-size:14px;flex:1 1 140px}
+#sheet input:not([type=file]),#sheet select{font:600 16px "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;min-height:44px;padding:0 12px;width:100%}
+#sheet select option{background:#1a1030}
+.note{font-size:14px;color:var(--dim);margin:0}
+#adhanFile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#banner{position:fixed;inset:0;z-index:7;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(46,24,80,.78),rgba(8,4,16,.92) 70%);text-align:center;padding:24px}
+#banner svg{width:min(220px,50vw);height:auto}
+#banner h2{font:800 clamp(44px,8vw,80px)/1.05 "M PLUS Rounded 1c",system-ui,sans-serif;margin:4px 0 6px}
+#banner p{color:var(--dim);margin:0;font-size:19px}
+#banner .row{justify-content:center;margin-top:22px}
+.bstar{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.bmoon{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.bglow{transform-origin:110px 100px;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.15);opacity:.6}}
+@media(prefers-reduced-motion:reduce){.moon,.bmoon,.bglow,.bstar,#pcard.soon #pring{animation:none}}
 #intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,rgba(60,30,90,.55),rgba(18,10,26,.92) 70%);cursor:pointer}
 #intro h1{font:800 clamp(44px,8vw,80px)/1.05 "M PLUS Rounded 1c",system-ui,sans-serif;margin:0 0 12px}
 #intro h1 span{color:var(--acc)}
@@ -90,6 +129,10 @@ body.idle #tapHint{opacity:.5}
   <div id="clock">--:--</div>
   <div id="sub"><span id="date"></span> · <b id="moodName"></b></div>
   <span class="pill" id="soundPill" hidden>Sound is paused by iPad. Tap the screen.</span><span class="pill" id="focusPill" hidden></span><span class="pill" id="sleepPill" hidden></span>
+  <div id="pcard" role="button" tabindex="0" aria-label="Prayer times">
+    <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="4"/><circle id="pring" cx="26" cy="26" r="22" fill="none" style="stroke:var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 26 26)"/><g class="moon"><path d="M29 15a11 11 0 1 0 0 22a8.5 8.5 0 1 1 0-22z" fill="#fff0bd"/></g></svg>
+    <div><div class="t1" id="pt1">Prayer times</div><div class="t2" id="pt2">Tap to set your location</div></div>
+  </div>
 </div>
 <div id="panel">
   <div class="row scroll" id="moods"></div>
@@ -111,10 +154,30 @@ body.idle #tapHint{opacity:.5}
   </div>
   <div class="row">
     <button id="bFocus">Focus 25:00</button><button id="bReset" hidden>Reset</button>
-    <button id="bSleep">Sleep: off</button><button id="bDim">Night dim: on</button>
+    <button id="bPrayer">Prayer times</button><button id="bSleep">Sleep: off</button><button id="bDim">Night dim: on</button>
   </div>
 </div>
 <div id="tapHint">Tap for controls</div>
+<div id="sheet" hidden><div class="card" role="dialog" aria-label="Prayer times">
+  <div class="sh"><h2>Prayer times</h2><button id="shClose">Done</button></div>
+  <div id="ptList"></div>
+  <h3>Location</h3>
+  <div class="row"><button id="geo">Use my location</button><span class="note" id="locTxt"></span></div>
+  <div class="row"><label>Latitude<input id="lat" inputmode="decimal" placeholder="41.878"></label><label>Longitude<input id="lng" inputmode="decimal" placeholder="-87.630"></label><button id="setLoc">Set</button></div>
+  <h3>Calculation</h3>
+  <div class="row"><label>Method<select id="method"></select></label><label>Asr<select id="asrSel"><option value="1">Standard (Shafi'i, Maliki, Hanbali)</option><option value="2">Hanafi</option></select></label></div>
+  <h3>Adhan</h3>
+  <div class="row"><button id="adhanOn">Adhan: on</button><label class="btn" for="adhanFile">Add adhan audio</label><input type="file" id="adhanFile" accept="audio/*"><button id="adhanTest">Test adhan</button></div>
+  <p class="note" id="adhanName">No adhan audio yet. A soft chime plays until you add one.</p>
+  <p class="note">Play the adhan for:</p>
+  <div class="row" id="perPrayer"></div>
+  <p class="note">Keep Yoru Radio open with the screen on so the adhan can play.</p>
+</div></div>
+<div id="banner" hidden><div>
+  <svg viewBox="0 0 220 200" aria-hidden="true"><circle class="bglow" cx="110" cy="100" r="72" fill="rgba(255,230,160,.13)"/><g class="bmoon"><path d="M126 48a54 54 0 1 0 0 104a42 42 0 1 1 0-104z" fill="#fff0bd"/></g><circle class="bstar" cx="162" cy="58" r="4" fill="#fff"/><circle class="bstar" style="animation-delay:.8s" cx="184" cy="112" r="3" fill="#fff"/><circle class="bstar" style="animation-delay:1.6s" cx="38" cy="48" r="3" fill="#fff"/><circle class="bstar" style="animation-delay:1.2s" cx="56" cy="164" r="2.5" fill="#fff"/></svg>
+  <p>It's time for</p><h2 id="bname">Maghrib</h2><p id="btime"></p>
+  <div class="row"><button id="bStop" hidden>Stop adhan</button><button id="bResume" class="on" hidden>Resume music</button><button id="bClose">Close</button></div>
+</div></div>
 <div id="intro" role="button" tabindex="0">
   <div>
     <h1>Yoru <span>Radio</span></h1>
@@ -143,6 +206,12 @@ const MOODS = [
    prog:[[52,56,59,63],[49,56,59,64],[45,52,56,61],[47,54,59,63]], amb:{space:1}},
   {id:'roof', name:'Rooftop chill', acc:'#ffa8c8', bpm:80, swing:.6, kit:'lofi', voice:'keys', lp:3000, mel:.2,
    prog:[[55,59,62,66],[54,57,61,64],[52,55,59,62],[57,61,64,67]], amb:{city:.6, wind:.3, night:.35}},
+  {id:'beach', name:'Beach night', acc:'#8fd3ff', bpm:70, swing:.58, kit:'brush', voice:'keys', lp:2600, mel:.2,
+   prog:[[50,54,57,61],[47,50,54,57],[43,50,54,59],[45,52,55,61]], amb:{waves:1, wind:.2}},
+  {id:'train', name:'Night train', acc:'#9fe8c8', bpm:84, swing:.56, kit:'busy', voice:'keys', lp:3000, mel:.22,
+   prog:[[57,60,64,67],[53,57,60,64],[55,59,62,65],[52,55,59,62]], amb:{train:1, city:.15}},
+  {id:'cafe', name:'Rainy café', acc:'#ffc28a', bpm:76, swing:.62, kit:'brush', voice:'keys', lp:2800, mel:.24,
+   prog:[[48,51,55,58],[53,57,60,63],[46,50,53,57],[43,50,53,58]], amb:{cafe:1, rain:.45}},
 ];
 const byId = id => MOODS.find(m => m.id === id) || MOODS[0];
 function autoMood(h) { return h >= 6 && h < 12 ? 'drive' : h < 17 && h >= 12 ? 'roof' : h >= 17 && h < 20 ? 'rain' : h >= 20 && h < 23 ? 'study' : (h >= 23 || h < 2) ? 'cabin' : 'space'; }
@@ -504,6 +573,152 @@ SC.roof = {
   }
 };
 
+
+SC.beach = {
+  init() {
+    const hz = H*.56, r = rng(61), mx = W*.7, my = H*.18, mr = Math.min(W, H)*.05;
+    const bg = layer(c => {
+      c.fillStyle = vgrad(c, 0, hz, ['#06112b', '#142a5c', '#3d3f86', '#7a5a9c']); c.fillRect(0, 0, W, hz);
+      for (let i = 0; i < 150; i++) { c.fillStyle = `rgba(255,255,255,${.25 + r()*.6})`; c.fillRect(r()*W, r()*hz*.75, 1.4, 1.4); }
+      glow(c, mx, my, mr*6, 'rgba(180,190,255,.3)'); glow(c, mx, my, mr*2.2, 'rgba(255,248,225,.55)');
+      c.fillStyle = '#fff6dc'; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill();
+      c.fillStyle = vgrad(c, hz, H, ['#243470', '#101d48', '#0a1433']); c.fillRect(0, hz, W, H - hz);
+      glow(c, mx, hz, W*.35, 'rgba(200,190,255,.2)');
+      c.fillStyle = '#1a1f4a'; c.beginPath(); c.moveTo(W*.04, hz + 1); c.quadraticCurveTo(W*.16, hz - H*.05, W*.32, hz + 1); c.fill();
+    });
+    const fg = layer(c => {
+      c.fillStyle = vgrad(c, H*.78, H, ['#3b3152', '#1f1830']);
+      c.beginPath(); c.moveTo(0, H*.84); c.quadraticCurveTo(W*.55, H*.78, W, H*.83); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(200,190,255,.25)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, H*.84); c.quadraticCurveTo(W*.55, H*.78, W, H*.83); c.stroke();
+      c.strokeStyle = '#0a0714'; c.lineCap = 'round'; c.lineWidth = Math.min(W, H)*.03;
+      c.beginPath(); c.moveTo(W*.1, H*1.02); c.quadraticCurveTo(W*.04, H*.62, W*.15, H*.36); c.stroke();
+    });
+    const shim = Array.from({length:60}, () => ({d:Math.random(), x:R(-1, 1), p:Math.random()*7}));
+    return {hz, mx, bg, fg, shim, crown:[W*.15, H*.36]};
+  },
+  draw(c, s, t, dt) {
+    c.drawImage(s.bg, 0, 0, W, H);
+    c.globalCompositeOperation = 'lighter';
+    for (const p of s.shim) {
+      const y = s.hz + 4 + p.d*(H*.78 - s.hz), w = (10 + p.d*40)*(.6 + .4*Math.sin(t*2 + p.p));
+      c.fillStyle = `rgba(255,240,210,${.15 + .25*Math.max(0, Math.sin(t*1.7 + p.p))})`;
+      c.fillRect(s.mx + p.x*(8 + p.d*W*.06) - w/2, y, w, 2);
+    }
+    c.globalCompositeOperation = 'source-over';
+    for (let k = 0; k < 4; k++) {
+      const ph = (t*.1 + k/4) % 1, y0 = H*.7 + ph*H*.12, a = Math.sin(ph*Math.PI);
+      c.strokeStyle = `rgba(215,225,255,${a*.45})`; c.lineWidth = 2; c.beginPath();
+      for (let x = 0; x <= W; x += 16) { const y = y0 + Math.sin(x*.012 + t*.8 + k*2)*4; x ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.stroke();
+    }
+    c.drawImage(s.fg, 0, 0, W, H);
+    const [cx, cy] = s.crown, L = Math.min(W, H)*.22;
+    c.strokeStyle = '#0a0714'; c.fillStyle = '#0a0714'; c.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI*.95 + i*(Math.PI*1.3/7) + Math.sin(t*.7 + i)*.04;
+      const ex = cx + Math.cos(a)*L, ey = cy + Math.sin(a)*L*.5 + L*.35, qx = cx + Math.cos(a)*L*.5, qy = cy + Math.sin(a)*L*.5 - L*.1;
+      c.lineWidth = L*.05; c.beginPath(); c.moveTo(cx, cy); c.quadraticCurveTo(qx, qy, ex, ey); c.stroke();
+      c.lineWidth = L*.02;
+      for (let j = 1; j < 8; j++) {
+        const u = j/8, px = (1-u)*(1-u)*cx + 2*(1-u)*u*qx + u*u*ex, py = (1-u)*(1-u)*cy + 2*(1-u)*u*qy + u*u*ey, ll = L*.16*(1 - u*.6);
+        c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.cos(a + 1.3)*ll*.4, py + ll); c.moveTo(px, py); c.lineTo(px + Math.cos(a - 1.3)*ll*.4, py + ll*.9); c.stroke();
+      }
+    }
+    c.beginPath(); c.arc(cx, cy, L*.06, 0, 7); c.fill();
+  }
+};
+
+SC.train = {
+  init() {
+    const o = {x:W*.07, y:H*.17, w:W*.86, h:H*.48}, rad = Math.min(W, H)*.04, r = rng(71), u = o.h/500, TW = Math.ceil(W*2);
+    const sky = layer(c => { c.fillStyle = vgrad(c, o.y, o.y + o.h, ['#0a0f26', '#211d4a', '#4a2f5e']); c.fillRect(0, 0, W, H); glow(c, W*.5, o.y + o.h, W*.5, 'rgba(255,140,120,.18)'); });
+    const far = layer(c => city(c, 0, TW, o.y + o.h*.8, o.h*.45, u, '#24204e', ['#ffd27a', '#ff9ec4', '#9fe3ff'], .14, r), TW, H, 1);
+    const near = layer(c => {
+      let x = 0;
+      while (x < TW) { const bw = (60 + r()*140)*u, bh = o.h*(.1 + r()*.2); c.fillStyle = '#0d0b1e'; c.fillRect(x, o.y + o.h - bh, bw + 1, bh); if (r() < .5) { c.fillStyle = 'rgba(255,200,120,.85)'; c.fillRect(x + bw*.3, o.y + o.h - bh + 8*u, 6*u, 5*u); } x += bw; }
+    }, TW, H, 1);
+    const fg = layer(c => {
+      c.save(); c.beginPath(); rrp(c, o.x, o.y, o.w, o.h, rad); c.clip();
+      const g = c.createLinearGradient(o.x, o.y, o.x + o.w, o.y + o.h); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(.4, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(o.x, o.y, o.w, o.h); c.restore();
+      c.fillStyle = vgrad(c, 0, H, ['#1a1d24', '#262b34', '#1a1d24']); c.beginPath(); c.rect(0, 0, W, H); rrp(c, o.x, o.y, o.w, o.h, rad); c.fill('evenodd');
+      c.strokeStyle = '#4a525e'; c.lineWidth = 6; c.beginPath(); rrp(c, o.x, o.y, o.w, o.h, rad); c.stroke();
+      c.fillStyle = '#9aa3ad'; c.fillRect(0, o.y - H*.075, W, Math.max(4, H*.008));
+      c.fillStyle = '#2d5a66'; c.beginPath(); rrp(c, -20, H*.74, W + 40, H*.2, 18); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(0, H*.74 + 3, W, 2);
+      c.fillStyle = '#121418'; c.fillRect(0, H*.92, W, H*.08);
+    });
+    const streaks = Array.from({length:14}, () => ({x:Math.random()*W, y:o.y + o.h*R(.2, .9), l:R(40, 160), v:R(.9, 1.6)*W, col:Math.random() < .5 ? '255,210,140' : '150,220,255'}));
+    return {o, rad, sky, far, near, fg, streaks, TW, pole:W*1.5};
+  },
+  draw(c, s, t, dt) {
+    const o = s.o; c.drawImage(s.sky, 0, 0, W, H);
+    c.save(); c.beginPath(); rrp(c, o.x, o.y, o.w, o.h, s.rad); c.clip();
+    for (const [lay, v] of [[s.far, W*.06], [s.near, W*.45]]) { const off = -((t*v) % s.TW); c.drawImage(lay, off, 0, s.TW, H); c.drawImage(lay, off + s.TW, 0, s.TW, H); }
+    c.globalCompositeOperation = 'lighter';
+    for (const p of s.streaks) {
+      p.x -= p.v*dt; if (p.x < o.x - p.l) { p.x = o.x + o.w + R(0, W*.5); p.y = o.y + o.h*R(.2, .9); }
+      const g = c.createLinearGradient(p.x, 0, p.x + p.l, 0); g.addColorStop(0, `rgba(${p.col},.7)`); g.addColorStop(1, `rgba(${p.col},0)`); c.fillStyle = g; c.fillRect(p.x, p.y, p.l, 2);
+    }
+    c.globalCompositeOperation = 'source-over';
+    s.pole -= W*2.2*dt; if (s.pole < -W*.1) s.pole = W*R(1.5, 3);
+    c.fillStyle = '#07060f'; c.fillRect(s.pole, o.y, W*.025, o.h);
+    c.restore();
+    c.drawImage(s.fg, 0, 0, W, H);
+    const bar = o.y - H*.075, sway = Math.sin(t*1.3)*.07 + Math.sin(t*9)*.005, Ls = H*.085;
+    c.strokeStyle = '#b8c0ca'; c.lineWidth = 3;
+    for (let i = 0; i < 6; i++) { const x = o.x + o.w*(i + .5)/6, ex = x + Math.sin(sway)*Ls, ey = bar + Math.cos(sway)*Ls; c.beginPath(); c.moveTo(x, bar); c.lineTo(ex, ey); c.stroke(); c.beginPath(); c.arc(ex, ey + 10, 10, 0, 7); c.stroke(); }
+  }
+};
+
+SC.cafe = {
+  init() {
+    const o = opening(.06, .12, .88, .52, .016), r = rng(81), u = o.h/600, dy = H*.8;
+    const bg = layer(c => {
+      c.fillStyle = vgrad(c, o.y, o.y + o.h, ['#10142e', '#2a2348', '#3d2a45']); c.fillRect(0, 0, W, H);
+      city(c, o.x, o.x + o.w, o.y + o.h*.8, o.h*.6, u*1.3, '#1d1838', ['#ffcf80', '#ffb36b', '#ffe2a8'], .3, r);
+      c.fillStyle = vgrad(c, o.y + o.h*.78, o.y + o.h, ['#2a2140', '#16122a']); c.fillRect(o.x, o.y + o.h*.78, o.w, o.h*.22);
+      for (let i = 0; i < 18; i++) { const x = o.x + r()*o.w, col = r() < .5 ? '255,190,110' : '255,120,150'; c.fillStyle = `rgba(${col},.18)`; c.fillRect(x, o.y + o.h*.8, 3*u, o.h*.2*r()); }
+    });
+    const cw = Math.min(W, H)*.075, cx = W*.3;
+    const fg = layer(c => {
+      sheen(c, o);
+      c.fillStyle = '#2a1914'; c.beginPath(); c.rect(0, 0, W, H); c.rect(o.x, o.y, o.w, o.h); c.fill('evenodd');
+      const f = o.f; c.fillStyle = '#140c09';
+      c.fillRect(o.x - f, o.y - f, o.w + 2*f, f); c.fillRect(o.x - f, o.y, f, o.h); c.fillRect(o.x + o.w, o.y, f, o.h); c.fillRect(o.x + o.w*.5 - f/2, o.y, f, o.h);
+      c.fillStyle = vgrad(c, dy, H, ['#6a3f28', '#2e1a12']); c.fillRect(0, dy, W, H - dy); c.fillStyle = '#9a6444'; c.fillRect(0, dy, W, 3);
+      c.fillStyle = '#efe6dc'; c.beginPath(); c.ellipse(cx + cw/2, dy, cw*.95, cw*.16, 0, 0, 7); c.fill();
+      c.beginPath(); rrp(c, cx, dy - cw*.85, cw, cw*.85, cw*.25); c.fill();
+      c.strokeStyle = '#efe6dc'; c.lineWidth = cw*.1; c.beginPath(); c.arc(cx + cw, dy - cw*.45, cw*.2, -Math.PI/2, Math.PI/2); c.stroke();
+      const px = W*.76; c.fillStyle = '#7a4a34'; c.beginPath(); rrp(c, px, dy - cw*1.1, cw*1.2, cw*1.1, 6); c.fill();
+      c.fillStyle = '#2f5a3a';
+      for (let i = 0; i < 9; i++) { const a = -Math.PI/2 + (i - 4)*.28; c.beginPath(); c.ellipse(px + cw*.6 + Math.cos(a)*cw*.8, dy - cw*1.1 + Math.sin(a)*cw*.9, cw*.18, cw*.42, a + Math.PI/2, 0, 7); c.fill(); }
+    });
+    const bok = Array.from({length:34}, () => ({x:o.x + Math.random()*o.w, y:o.y + o.h*R(.45, .95), r:R(6, 26)*u, v:R(-30, 30)*u, col:['255,190,110', '255,120,150', '150,210,255', '255,230,170'][Math.floor(Math.random()*4)], p:Math.random()*7}));
+    const rain = Array.from({length:90}, () => ({x:o.x + Math.random()*o.w, y:o.y + Math.random()*o.h, v:R(500, 800)*u, l:R(10, 22)*u}));
+    return {o, bg, fg, bok, rain, dy, cx, cw};
+  },
+  draw(c, s, t, dt) {
+    const o = s.o; c.drawImage(s.bg, 0, 0, W, H); clip(c, o);
+    c.globalCompositeOperation = 'lighter';
+    for (const b of s.bok) { b.x += b.v*dt; if (b.x < o.x - 30) b.x = o.x + o.w + 20; if (b.x > o.x + o.w + 30) b.x = o.x - 20; c.fillStyle = `rgba(${b.col},${.16 + .08*Math.sin(t + b.p)})`; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fill(); }
+    c.globalCompositeOperation = 'source-over';
+    c.strokeStyle = 'rgba(200,210,255,.22)'; c.lineWidth = 1; c.beginPath();
+    for (const p of s.rain) { p.y += p.v*dt; if (p.y > o.y + o.h) { p.y = o.y - p.l; p.x = o.x + Math.random()*o.w; } c.moveTo(p.x, p.y); c.lineTo(p.x - 1, p.y + p.l); }
+    c.stroke(); c.restore();
+    c.drawImage(s.fg, 0, 0, W, H);
+    for (let i = 0; i < 3; i++) {
+      const ax = W*(.25 + i*.25), sw = Math.sin(t*.6 + i*1.3)*.03, Lc = H*(.09 + (i % 2)*.04), lx = ax + Math.sin(sw)*Lc, ly = Lc, sr = Math.min(W, H)*.04;
+      c.globalCompositeOperation = 'lighter'; glow(c, lx, ly + sr*.6, sr*7, 'rgba(255,170,90,.2)'); c.globalCompositeOperation = 'source-over';
+      c.strokeStyle = '#120a08'; c.lineWidth = 2; c.beginPath(); c.moveTo(ax, 0); c.lineTo(lx, ly); c.stroke();
+      c.fillStyle = '#c98a4a'; c.beginPath(); c.arc(lx, ly + sr*.2, sr, Math.PI, 0); c.closePath(); c.fill();
+      c.fillStyle = '#ffe6b0'; c.beginPath(); c.ellipse(lx, ly + sr*.2, sr*.5, sr*.14, 0, 0, 7); c.fill();
+    }
+    const top = s.dy - s.cw*.85;
+    c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 3; c.lineCap = 'round';
+    for (let k = 0; k < 2; k++) { c.beginPath(); for (let j = 0; j <= 18; j++) { const yy = top - 6 - j*s.cw*.12, xx = s.cx + s.cw*(.35 + k*.3) + Math.sin(j*.5 - t*1.5 + k*2)*s.cw*.12; j ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); }
+  }
+};
+
 /* ================= render loop ================= */
 let scene = null, sstate = null, snap = null, snapA = 0, lastT = 0, lastDraw = 0;
 function setScene(id) {
@@ -536,7 +751,7 @@ function frameLoop(now) {
 }
 
 /* ================= audio ================= */
-let ac = null, master, musicBus, musicVol, ambVol, lofiGate, lofiLP, noiseW, noiseP, noiseB, au, playing = false;
+let ac = null, outNode, master, musicBus, musicVol, ambVol, lofiGate, lofiLP, noiseW, noiseP, noiseB, au, playing = false;
 const A = {};
 const mtof = m => 440 * 2 ** ((m - 69)/12);
 function makeNoise(type) {
@@ -584,7 +799,7 @@ function initAudio() {
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   keepAlive();
   ac = new (window.AudioContext || window.webkitAudioContext)();
-  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; outNode = comp;
   master = ac.createGain(); master.connect(comp); comp.connect(ac.destination);
   musicVol = ac.createGain(); ambVol = ac.createGain(); musicVol.connect(master); ambVol.connect(master);
   musicBus = ac.createGain();
@@ -612,6 +827,11 @@ function initAudio() {
   [55, 82.41, 110.6].forEach((f, i) => { const o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = f; og.gain.value = .3/(i + 1); o.connect(og); og.connect(sg); o.start(); });
   A.space = {g:sg, lvl:.35, mix:0};
   A.night = {mix:0};
+  { const s = ac.createBufferSource(); s.buffer = noiseP; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1100;
+    const mod = ac.createGain(); mod.gain.value = .55; const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = .09; lg.gain.value = .45; l.connect(lg); lg.connect(mod.gain); l.start();
+    const g = ac.createGain(); g.gain.value = 0; s.connect(f); f.connect(mod); mod.connect(g); g.connect(ambVol); s.start(0, Math.random()*3); A.waves = {g, lvl:.9, mix:0}; }
+  A.train = bed(noiseB, 'lowpass', 170, .8, 1.1);
+  A.cafe = bed(noiseP, 'bandpass', 520, .6, .45);
   au = new Audio(); au.preload = 'auto';
   const ms = ac.createMediaElementSource(au); ms.connect(musicVol);
   au.addEventListener('ended', () => playSong(ti + 1));
@@ -620,7 +840,7 @@ function initAudio() {
   setVols();
   setInterval(sched, 25);
 }
-function setVols() { if (!ac) return; musicVol.gain.setTargetAtTime((st.vm/100)**2, ac.currentTime, .1); ambVol.gain.setTargetAtTime((st.va/100)**2*1.2, ac.currentTime, .1); }
+function setVols() { if (!ac || ducked) return; musicVol.gain.setTargetAtTime((st.vm/100)**2, ac.currentTime, .1); ambVol.gain.setTargetAtTime((st.va/100)**2*1.2, ac.currentTime, .1); }
 function setAmb(m) { if (!ac) return; for (const k in A) { const x = A[k]; x.mix = m.amb[k] || 0; if (x.g) x.g.gain.setTargetAtTime(x.mix*x.lvl, ac.currentTime, 1.2); } }
 
 function env(g, t, a, v, s, d, dur, rel) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setTargetAtTime(v*s, t + a, d); g.gain.setTargetAtTime(0, t + dur, rel); }
@@ -647,7 +867,7 @@ function nz(t, buf, type, f, q, v, dur, dest, att = 0) {
 function snare(t, v) { nz(t, noiseW, 'bandpass', 1700, .7, v*.45, .17, musicBus); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = 180; g.gain.setValueAtTime(v*.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .09); o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + .1); }
 function hat(t, v) { nz(t, noiseW, 'highpass', 7000, .7, v*.09, .04, musicBus); }
 function brush(t, v) { nz(t, noiseP, 'bandpass', 2500, .6, v*.25, .25, musicBus, .06); }
-function chime() { if (!ac) return; const t = ac.currentTime; [880, 1318.5].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i*.18); g.gain.linearRampToValueAtTime(.12, t + i*.18 + .01); g.gain.exponentialRampToValueAtTime(.001, t + i*.18 + 2); o.connect(g); g.connect(master); o.start(t + i*.18); o.stop(t + i*.18 + 2.1); }); }
+function chime() { if (!ac) return; const t = ac.currentTime; [880, 1318.5].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i*.18); g.gain.linearRampToValueAtTime(.12, t + i*.18 + .01); g.gain.exponentialRampToValueAtTime(.001, t + i*.18 + 2); o.connect(g); g.connect(outNode); o.start(t + i*.18); o.stop(t + i*.18 + 2.1); }); }
 
 const E = {m:null, next:null, i:0, bar:0, t:0, run:false, last:0};
 function sched() {
@@ -689,15 +909,19 @@ function ambStep(t, e8) {
     const f = 4200 + Math.random()*600;
     for (let k = 0; k < 3; k++) { const tt = t + k*.045, o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.012*n, tt + .005); g.gain.linearRampToValueAtTime(0, tt + .025); o.connect(g); g.connect(ambVol); o.start(tt); o.stop(tt + .04); }
   }
+  const tr = A.train.mix;
+  if (tr > 0 && E.i % 4 === 0) [0, .11].forEach((d, j) => nz(t + d, noiseW, 'lowpass', j ? 700 : 450, 1, .4*tr, .04, ambVol));
+  const cf = A.cafe.mix;
+  if (cf > 0 && Math.random() < .03*cf) { const o = ac.createOscillator(), g = ac.createGain(), tt = t + Math.random()*e8; o.frequency.value = 2600 + Math.random()*1000; g.gain.setValueAtTime(.025*cf, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + .4); o.connect(g); g.connect(ambVol); o.start(tt); o.stop(tt + .45); }
   const fr = A.fire.mix;
   if (fr > 0) { const k = Math.random() < .8*fr ? 1 + Math.floor(Math.random()*3) : 0; for (let j = 0; j < k; j++) nz(t + Math.random()*e8, noiseW, 'bandpass', 1500 + Math.random()*4000, 1.2, .22*fr, .008 + Math.random()*.02, ambVol); }
 }
 
 /* ================= songs ================= */
 let tracks = [], ti = 0, url = null, db = null;
-function openDB() { return new Promise(res => { try { const q = indexedDB.open('yoru', 1); q.onupgradeneeded = () => q.result.createObjectStore('tracks', {keyPath:'id', autoIncrement:true}); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }); }
+function openDB() { return new Promise(res => { try { const q = indexedDB.open('yoru', 2); q.onupgradeneeded = () => { const d = q.result; if (!d.objectStoreNames.contains('tracks')) d.createObjectStore('tracks', {keyPath:'id', autoIncrement:true}); if (!d.objectStoreNames.contains('adhan')) d.createObjectStore('adhan'); }; q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }); }
 async function loadTracks() {
-  db = await openDB(); if (!db) return;
+  db = await openDB(); if (!db) return; loadAdhan();
   try { const q = db.transaction('tracks').objectStore('tracks').getAll(); q.onsuccess = () => { tracks = q.result.map(x => ({name:x.name, blob:x.blob})); showSong(); if (st.src === 'tracks' && playing && tracks.length) playSong(0); }; } catch (e) {}
 }
 function showSong() { $('songName').textContent = tracks.length ? (au && au.src && !au.paused ? 'Now playing: ' : '') + tracks[ti % tracks.length].name + ` (${(ti % tracks.length) + 1} of ${tracks.length})` : 'No songs yet. Add some from your iPad.'; }
@@ -785,6 +1009,7 @@ function tick() {
     }
   } else { $('bSleep').textContent = 'Sleep: off'; $('bSleep').classList.remove('on'); $('sleepPill').hidden = true; }
   $('soundPill').hidden = !(ac && playing && ac.state !== 'running');
+  updPrayer();
   const full = F.mode === 'focus' ? 1500 : 300;
   $('bFocus').textContent = (F.run ? 'Pause ' : F.left === full && F.mode === 'focus' ? 'Focus ' : 'Resume ') + mmss(F.left);
   $('bFocus').classList.toggle('on', F.run);
@@ -875,6 +1100,143 @@ function applyStyle(id) {
   document.querySelectorAll('#styles button').forEach(b => b.classList.toggle('on', b.dataset.st === id));
 }
 $('styles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; applyStyle(b.dataset.st); save(); });
+
+/* ================= prayer times ================= */
+const PNAMES = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'], FIVE = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const LABEL = {fajr:'Fajr', sunrise:'Sunrise', dhuhr:'Dhuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha'};
+const METHODS = {
+  isna:{name:'ISNA (North America)', fajr:15, isha:15}, mwl:{name:'Muslim World League', fajr:18, isha:17},
+  egypt:{name:'Egyptian General Authority', fajr:19.5, isha:17.5}, karachi:{name:'Karachi (Univ. of Islamic Sciences)', fajr:18, isha:18},
+  makkah:{name:'Umm al-Qura (Makkah)', fajr:18.5, ishaMin:90}
+};
+const P = {lat:null, lng:null, method:'isna', asr:1, adhan:true, on:{fajr:true, dhuhr:true, asr:true, maghrib:true, isha:true}};
+try { const s = JSON.parse(localStorage.getItem('yoruPrayer') || '{}'); for (const k in P) if (s[k] !== undefined && s[k] !== null) { if (k === 'on') Object.assign(P.on, s.on); else P[k] = s[k]; } } catch (e) {}
+const savePr = () => { try { localStorage.setItem('yoruPrayer', JSON.stringify(P)); } catch (e) {} };
+const dtr = d => d*Math.PI/180, rtd = r => r*180/Math.PI, fixA = a => a - 360*Math.floor(a/360), fixH = h => h - 24*Math.floor(h/24);
+function julian(y, m, d) { if (m <= 2) { y -= 1; m += 12; } const A = Math.floor(y/100), B = 2 - A + Math.floor(A/4); return Math.floor(365.25*(y + 4716)) + Math.floor(30.6001*(m + 1)) + d + B - 1524.5; }
+function sunPos(jd) {
+  const D = jd - 2451545, g = fixA(357.529 + .98560028*D), q = fixA(280.459 + .98564736*D), L = fixA(q + 1.915*Math.sin(dtr(g)) + .02*Math.sin(dtr(2*g))), e = 23.439 - .00000036*D;
+  const RA = rtd(Math.atan2(Math.cos(dtr(e))*Math.sin(dtr(L)), Math.cos(dtr(L))))/15;
+  return {decl:rtd(Math.asin(Math.sin(dtr(e))*Math.sin(dtr(L)))), eqt:q/15 - fixH(RA)};
+}
+function dayTimes(date) {
+  const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate(), lat = P.lat, lng = P.lng;
+  const jd = julian(y, m, d) - lng/(15*24), tz = -new Date(y, m - 1, d, 12).getTimezoneOffset()/60;
+  const mid = t => fixH(12 - sunPos(jd + t).eqt);
+  const ang = (a, t, ccw) => { const {decl} = sunPos(jd + t); const c = (-Math.sin(dtr(a)) - Math.sin(dtr(decl))*Math.sin(dtr(lat)))/(Math.cos(dtr(decl))*Math.cos(dtr(lat))); if (c < -1 || c > 1) return NaN; const T = rtd(Math.acos(c))/15; return mid(t) + (ccw ? -T : T); };
+  const asr = t => { const {decl} = sunPos(jd + t); const a = rtd(Math.atan(1/(P.asr + Math.tan(dtr(Math.abs(lat - decl)))))); return ang(-a, t, false); };
+  const M = METHODS[P.method] || METHODS.isna;
+  const h = {fajr:ang(M.fajr, 5/24, true), sunrise:ang(.833, 6/24, true), dhuhr:mid(.5) + 1/60, asr:asr(13/24), maghrib:ang(.833, 18/24, false)};
+  h.isha = M.ishaMin ? h.maghrib + M.ishaMin/60 : ang(M.isha, 18/24, false);
+  const out = {}, base = new Date(y, m - 1, d).getTime();
+  for (const k of PNAMES) { const v = h[k] + tz - lng/15; out[k] = isNaN(v) ? null : new Date(base + Math.round(v*60)*60000); }
+  return out;
+}
+function pState(now = new Date()) {
+  if (P.lat == null || P.lng == null) return null;
+  const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  const td = dayTimes(now), yd = dayTimes(new Date(y, m, d - 1)), tm = dayTimes(new Date(y, m, d + 1));
+  const seq = [['isha', yd.isha], ...FIVE.map(k => [k, td[k]]), ['fajr', tm.fajr]].filter(x => x[1]);
+  const i = seq.findIndex(x => x[1] > now);
+  if (i < 1) return null;
+  const next = seq[i], prev = seq[i - 1];
+  const cur = prev[0] === 'fajr' && td.sunrise && now >= td.sunrise ? 'sunrise' : prev[0];
+  return {td, cur, next:{k:next[0], t:next[1]}, prev:{k:prev[0], t:prev[1]}};
+}
+const fmt = d => d ? d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : '--';
+const dur = ms => { const m = Math.max(0, Math.ceil(ms/60000)), h = Math.floor(m/60); return h ? `${h}h ${m % 60}m` : `${m} min`; };
+
+let watch = null;
+function updPrayer() {
+  const s = pState(), card = $('pcard');
+  if (!s) { $('pt1').textContent = 'Prayer times'; $('pt2').textContent = 'Tap to set your location'; $('pring').style.strokeDashoffset = 138.2; card.classList.remove('soon'); watch = null; return; }
+  const now = Date.now(), left = s.next.t - now, span = s.next.t - s.prev.t, frac = Math.min(1, Math.max(0, 1 - left/span));
+  $('pring').style.strokeDashoffset = (138.2*(1 - frac)).toFixed(1);
+  $('pt1').textContent = s.cur === 'sunrise' ? 'After sunrise' : `${LABEL[s.cur]} time now`;
+  const t2 = $('pt2'), sp = document.createElement('span'); sp.textContent = dur(left);
+  t2.textContent = ''; t2.append(`${LABEL[s.next.k]} in `, sp, ` · ${fmt(s.next.t)}`);
+  card.classList.toggle('soon', left < 15*60000);
+  if (watch && (watch.k !== s.next.k || watch.t.getTime() !== s.next.t.getTime()) && now >= watch.t && now - watch.t < 120000) prayerTime(watch.k, watch.t);
+  watch = s.next;
+  if (!$('sheet').hidden) renderList(s);
+}
+function renderList(s) {
+  $('ptList').innerHTML = PNAMES.map(k => `<div class="${s.cur === k ? 'now' : s.td[k] && s.td[k].getTime() === s.next.t.getTime() ? 'next' : ''}"><span>${LABEL[k]}</span><b>${fmt(s.td[k])}</b></div>`).join('');
+}
+
+/* adhan */
+let adhanBlob = null, adhanBuf = null, adhanSrc = null, resumeT = null, ducked = false, duckedSong = false;
+async function decodeAdhan() {
+  if (!ac || !adhanBlob) return;
+  try { const ab = await adhanBlob.arrayBuffer(); adhanBuf = await new Promise((res, rej) => ac.decodeAudioData(ab, res, rej)); }
+  catch (e) { adhanBuf = null; $('adhanName').textContent = "Couldn't read that audio file. Try an MP3 or M4A."; }
+}
+function playAdhan() {
+  stopAdhan();
+  if (!ac) return false;
+  if (ac.state !== 'running' && ac.resume) ac.resume();
+  if (!adhanBuf) { chime(); setTimeout(chime, 1800); return false; }
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = adhanBuf; g.gain.value = .9; s.connect(g); g.connect(outNode);
+  s.onended = () => { if (adhanSrc === s) { adhanSrc = null; $('bStop').hidden = true; $('adhanTest').textContent = 'Test adhan'; } };
+  s.start(); adhanSrc = s; return true;
+}
+function stopAdhan() { if (adhanSrc) { try { adhanSrc.stop(); } catch (e) {} adhanSrc = null; } $('bStop').hidden = true; $('adhanTest').textContent = 'Test adhan'; }
+function duck() { if (!ac) return; ducked = true; musicVol.gain.setTargetAtTime(0, ac.currentTime, .6); ambVol.gain.setTargetAtTime(0, ac.currentTime, .6); if (au && !au.paused) { au.pause(); duckedSong = true; } }
+function unduck() { clearTimeout(resumeT); if (!ducked) return; ducked = false; setVols(); if (duckedSong && st.src === 'tracks' && playing) au.play().catch(() => {}); duckedSong = false; }
+function prayerTime(k, t) {
+  $('bname').textContent = LABEL[k]; $('btime').textContent = fmt(t); $('banner').hidden = false;
+  if (P.adhan && P.on[k] && ac) {
+    duck(); $('bStop').hidden = !playAdhan(); $('bResume').hidden = false;
+    clearTimeout(resumeT); resumeT = setTimeout(unduck, 12*60000);
+  } else { $('bStop').hidden = true; $('bResume').hidden = true; }
+}
+$('bStop').onclick = stopAdhan;
+$('bResume').onclick = () => { stopAdhan(); unduck(); $('banner').hidden = true; };
+$('bClose').onclick = () => { $('banner').hidden = true; };
+
+/* settings sheet */
+$('method').innerHTML = Object.entries(METHODS).map(([k, m]) => `<option value="${k}">${m.name}</option>`).join('');
+function renderSheet() {
+  $('method').value = P.method; $('asrSel').value = String(P.asr);
+  $('lat').value = P.lat ?? ''; $('lng').value = P.lng ?? '';
+  $('locTxt').textContent = P.lat == null ? 'Location not set yet.' : `Using ${(+P.lat).toFixed(3)}, ${(+P.lng).toFixed(3)}`;
+  $('adhanOn').textContent = 'Adhan: ' + (P.adhan ? 'on' : 'off'); $('adhanOn').classList.toggle('on', P.adhan);
+  $('perPrayer').innerHTML = FIVE.map(k => `<button data-p="${k}" class="${P.on[k] ? 'on' : ''}">${LABEL[k]}</button>`).join('');
+  const s = pState(); if (s) renderList(s); else $('ptList').innerHTML = '<p class="note">Set your location below to see today\'s times.</p>';
+}
+function setLoc(lat, lng) { P.lat = lat; P.lng = lng; savePr(); watch = null; renderSheet(); updPrayer(); }
+const openSheet = () => { renderSheet(); $('sheet').hidden = false; };
+$('pcard').addEventListener('click', openSheet);
+$('pcard').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openSheet(); });
+$('bPrayer').onclick = openSheet;
+$('shClose').onclick = () => { $('sheet').hidden = true; };
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('sheet').hidden = true; });
+$('geo').onclick = () => {
+  if (!navigator.geolocation) { $('locTxt').textContent = 'Location is not available here. Enter it below.'; return; }
+  $('locTxt').textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition(p => setLoc(+p.coords.latitude.toFixed(4), +p.coords.longitude.toFixed(4)),
+    () => { $('locTxt').textContent = "Couldn't get your location. Allow it in Settings, or enter it below."; }, {timeout:15000, maximumAge:3600000});
+};
+$('setLoc').onclick = () => {
+  const la = parseFloat($('lat').value), lo = parseFloat($('lng').value);
+  if (isNaN(la) || isNaN(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) { $('locTxt').textContent = 'Check the numbers: latitude is -90 to 90, longitude is -180 to 180.'; return; }
+  setLoc(la, lo);
+};
+$('method').onchange = e => { P.method = e.target.value; savePr(); watch = null; renderSheet(); updPrayer(); };
+$('asrSel').onchange = e => { P.asr = +e.target.value; savePr(); watch = null; renderSheet(); updPrayer(); };
+$('adhanOn').onclick = () => { P.adhan = !P.adhan; savePr(); renderSheet(); };
+$('perPrayer').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; P.on[b.dataset.p] = !P.on[b.dataset.p]; savePr(); renderSheet(); });
+$('adhanTest').onclick = () => { if (adhanSrc) { stopAdhan(); return; } if (!ac) return; if (playAdhan()) $('adhanTest').textContent = 'Stop test'; };
+$('adhanFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  adhanBlob = f; $('adhanName').textContent = 'Loading ' + f.name + '…';
+  if (db) try { db.transaction('adhan', 'readwrite').objectStore('adhan').put({name:f.name, blob:f}, 'main'); } catch (err) {}
+  await decodeAdhan(); if (adhanBuf) $('adhanName').textContent = 'Adhan: ' + f.name;
+});
+function loadAdhan() {
+  if (!db) return;
+  try { const q = db.transaction('adhan').objectStore('adhan').get('main'); q.onsuccess = async () => { if (!q.result) return; adhanBlob = q.result.blob; $('adhanName').textContent = 'Adhan: ' + q.result.name; await decodeAdhan(); }; } catch (e) {}
+}
 
 applyStyle(st.style); applyMood(st.mood); setSrc(st.src); tick();
 requestAnimationFrame(frameLoop);
