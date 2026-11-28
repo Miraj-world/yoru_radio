@@ -29,6 +29,19 @@ Any mood can be shown in any of six styles:
 - **Pixel**: chunky retro pixel art with a reduced palette
 - **Retro VHS**: scanlines, tracking roll, color bleed and a PLAY tag
 
+## Group rooms
+
+Listen together with friends on different devices:
+
+- Tap **Group room**, type your name, and **Create a room** to get a code like `MOON-427`
+- **Share invite** sends a link; friends open it (or type the code) and tap **Join**
+- Everyone hears the same mood and the same beat, in sync, and shares one focus timer
+- Anyone in the room can change the mood or start the timer
+- Art style, volume and prayer times stay personal
+- Solo mode works exactly as before when you're not in a room
+
+Rooms use [Supabase Realtime](https://supabase.com/docs/guides/realtime) broadcast and presence. No accounts and no database tables; nothing is stored after everyone leaves. The music stays in sync because every device generates the same beat from a shared seed and start time.
+
 ## Prayer times
 
 - A small card under the clock shows the current prayer, a countdown ring to the next one, and its time
@@ -62,4 +75,4 @@ On an iPad, open it in Safari, then use Share → Add to Home Screen. Set Auto-L
 
 ## Tech
 
-Plain HTML, CSS and JavaScript. The scenes are drawn on a `<canvas>`, the art styles are applied as post-processing on each frame, and all music and ambience are synthesized in the browser.
+Plain HTML, CSS and JavaScript, plus a pinned copy of `supabase-js` in `vendor/` for group rooms. The scenes are drawn on a `<canvas>`, the art styles are applied as post-processing on each frame, and all music and ambience are synthesized in the browser.

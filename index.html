@@ -112,6 +112,23 @@ body.idle #tapHint{opacity:.5}
 .bglow{transform-origin:110px 100px;animation:breathe 4s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.15);opacity:.6}}
 @media(prefers-reduced-motion:reduce){.moon,.bmoon,.bglow,.bstar,#pcard.soon #pring{animation:none}}
+#roomPill{pointer-events:auto;cursor:pointer;border:0;color:var(--ink);font:700 15px "M PLUS Rounded 1c",system-ui,sans-serif;min-height:0;background:rgba(20,10,35,.5)}
+#roomPill::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#5fe39a;margin-right:8px;vertical-align:1px;box-shadow:0 0 8px #5fe39a}
+#rsheet{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(8,4,16,.6);padding:16px}
+#rsheet[hidden],#rsheet [hidden]{display:none}
+#rsheet .card{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#1a1030;border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:18px;display:grid;gap:12px}
+#rsheet h2{margin:0;font-size:22px}
+#rsheet h3{margin:4px 0 0;font-size:16px;color:var(--dim)}
+#rsheet label{display:flex;flex-direction:column;gap:4px;color:var(--dim);font-size:14px;flex:1 1 160px}
+#rsheet input{font:600 16px "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;min-height:44px;padding:0 12px;width:100%}
+#rJoinCode{text-transform:uppercase;letter-spacing:.08em}
+#rCode{font:800 clamp(40px,9vw,60px)/1 "M PLUS Rounded 1c",system-ui,sans-serif;letter-spacing:.04em;color:var(--acc);margin:4px 0}
+#rLink{font-size:13px;color:var(--dim);overflow-wrap:anywhere;margin:0}
+#rMembers{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#rMembers li{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:700}
+#rMembers small{color:var(--dim);font-weight:500}
+#rStatus{color:var(--acc);margin:0;font-size:15px}
+.or{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:14px}.or::before,.or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
 #intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,rgba(60,30,90,.55),rgba(18,10,26,.92) 70%);cursor:pointer}
 #intro h1{font:800 clamp(44px,8vw,80px)/1.05 "M PLUS Rounded 1c",system-ui,sans-serif;margin:0 0 12px}
 #intro h1 span{color:var(--acc)}
@@ -128,7 +145,7 @@ body.idle #tapHint{opacity:.5}
 <div id="hud">
   <div id="clock">--:--</div>
   <div id="sub"><span id="date"></span> · <b id="moodName"></b></div>
-  <span class="pill" id="soundPill" hidden>Sound is paused by iPad. Tap the screen.</span><span class="pill" id="focusPill" hidden></span><span class="pill" id="sleepPill" hidden></span>
+  <span class="pill" id="soundPill" hidden>Sound is paused by iPad. Tap the screen.</span><span class="pill" id="focusPill" hidden></span><span class="pill" id="sleepPill" hidden></span><button class="pill" id="roomPill" hidden></button>
   <div id="pcard" role="button" tabindex="0" aria-label="Prayer times">
     <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="4"/><circle id="pring" cx="26" cy="26" r="22" fill="none" style="stroke:var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 26 26)"/><g class="moon"><path d="M29 15a11 11 0 1 0 0 22a8.5 8.5 0 1 1 0-22z" fill="#fff0bd"/></g></svg>
     <div><div class="t1" id="pt1">Prayer times</div><div class="t2" id="pt2">Tap to set your location</div></div>
@@ -154,7 +171,7 @@ body.idle #tapHint{opacity:.5}
   </div>
   <div class="row">
     <button id="bFocus">Focus 25:00</button><button id="bReset" hidden>Reset</button>
-    <button id="bPrayer">Prayer times</button><button id="bSleep">Sleep: off</button><button id="bDim">Night dim: on</button>
+    <button id="bRoom">Group room</button><button id="bPrayer">Prayer times</button><button id="bSleep">Sleep: off</button><button id="bDim">Night dim: on</button>
   </div>
 </div>
 <div id="tapHint">Tap for controls</div>
@@ -172,6 +189,25 @@ body.idle #tapHint{opacity:.5}
   <p class="note">Play the adhan for:</p>
   <div class="row" id="perPrayer"></div>
   <p class="note">Keep Yoru Radio open with the screen on so the adhan can play.</p>
+</div></div>
+<div id="rsheet" hidden><div class="card" role="dialog" aria-label="Group room">
+  <div class="sh"><h2>Group room</h2><button id="rClose">Done</button></div>
+  <p class="note">Everyone in a room hears the same mood and beat and shares one focus timer. Your art style, volume and prayer times stay yours.</p>
+  <p id="rStatus" hidden></p>
+  <div id="rOut">
+    <div class="row"><label>Your name<input id="rName" maxlength="20" autocomplete="nickname" placeholder="Miraj"></label></div>
+    <div class="row" style="margin-top:12px"><button id="rCreate" class="on">Create a room</button></div>
+    <p class="or" style="margin:14px 0">or join a friend</p>
+    <div class="row"><label>Room code<input id="rJoinCode" maxlength="9" autocomplete="off" placeholder="MOON-427"></label><button id="rJoin">Join</button></div>
+  </div>
+  <div id="rIn" hidden>
+    <h3>Room code</h3>
+    <div id="rCode"></div>
+    <p id="rLink"></p>
+    <div class="row" style="margin:10px 0 6px"><button id="rShare" class="on">Share invite</button><button id="rLeave">Leave room</button></div>
+    <h3>In the room</h3>
+    <ul id="rMembers"></ul>
+  </div>
 </div></div>
 <div id="banner" hidden><div>
   <svg viewBox="0 0 220 200" aria-hidden="true"><circle class="bglow" cx="110" cy="100" r="72" fill="rgba(255,230,160,.13)"/><g class="bmoon"><path d="M126 48a54 54 0 1 0 0 104a42 42 0 1 1 0-104z" fill="#fff0bd"/></g><circle class="bstar" cx="162" cy="58" r="4" fill="#fff"/><circle class="bstar" style="animation-delay:.8s" cx="184" cy="112" r="3" fill="#fff"/><circle class="bstar" style="animation-delay:1.6s" cx="38" cy="48" r="3" fill="#fff"/><circle class="bstar" style="animation-delay:1.2s" cx="56" cy="164" r="2.5" fill="#fff"/></svg>
@@ -216,7 +252,8 @@ const MOODS = [
 const byId = id => MOODS.find(m => m.id === id) || MOODS[0];
 function autoMood(h) { return h >= 6 && h < 12 ? 'drive' : h < 17 && h >= 12 ? 'roof' : h >= 17 && h < 20 ? 'rain' : h >= 20 && h < 23 ? 'study' : (h >= 23 || h < 2) ? 'cabin' : 'space'; }
 
-const st = {mood:'rain', auto:false, src:'lofi', vm:70, va:60, dim:true, style:'anime'};
+const st = {mood:'rain', auto:false, src:'lofi', vm:70, va:60, dim:true, style:'anime', name:''};
+let room = null;
 try { const s = JSON.parse(localStorage.getItem('yoru') || '{}'); for (const k in st) if (typeof s[k] === typeof st[k]) st[k] = s[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem('yoru', JSON.stringify(st)); } catch (e) {} };
 
@@ -869,38 +906,51 @@ function hat(t, v) { nz(t, noiseW, 'highpass', 7000, .7, v*.09, .04, musicBus); 
 function brush(t, v) { nz(t, noiseP, 'bandpass', 2500, .6, v*.25, .25, musicBus, .06); }
 function chime() { if (!ac) return; const t = ac.currentTime; [880, 1318.5].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i*.18); g.gain.linearRampToValueAtTime(.12, t + i*.18 + .01); g.gain.exponentialRampToValueAtTime(.001, t + i*.18 + 2); o.connect(g); g.connect(outNode); o.start(t + i*.18); o.stop(t + i*.18 + 2.1); }); }
 
-const E = {m:null, next:null, i:0, bar:0, t:0, run:false, last:0};
+const E = {m:null, next:null, i:0, bar:0, n:0, t:0, run:false, anchor:null, seed:(Math.random()*2**31)|0};
+let rnd = Math.random;
+const seedStep = n => { rnd = rng((E.seed ^ Math.imul(n + 1, 2654435761)) | 0); };
+function alignTo(startAt) {
+  const e8 = 60/E.m.bpm/2*1000, now = Date.now();
+  E.n = Math.max(0, Math.ceil((now + 120 - startAt)/e8));
+  E.t = ac.currentTime + (startAt + E.n*e8 - now)/1000;
+  E.anchor = startAt; E.run = true;
+  lofiLP.frequency.setTargetAtTime(E.m.lp, ac.currentTime, .5);
+}
 function sched() {
   if (!playing || !E.m) return;
-  if (!E.run) { E.run = true; E.t = ac.currentTime + .1; E.i = 0; }
+  const rs = room && room.state;
+  if (rs) {
+    if (E.m.id !== rs.mood || E.anchor !== rs.startAt || E.seed !== rs.seed) { E.m = byId(rs.mood); E.next = null; E.seed = rs.seed; alignTo(rs.startAt); }
+  } else if (!E.run) { E.run = true; E.anchor = null; E.t = ac.currentTime + .1; E.n = 0; }
   while (E.t < ac.currentTime + .2) {
-    if (E.i === 0 && E.next) { E.m = E.next; E.next = null; lofiLP.frequency.setTargetAtTime(E.m.lp, E.t, .5); }
-    const m = E.m, e8 = 60/m.bpm/2, t = E.t + ((E.i % 2) ? e8*(m.swing - .5)*2 : 0);
-    if (st.src === 'lofi') step(m, E.i, t, e8);
-    ambStep(t, e8);
-    E.t += e8; E.i = (E.i + 1) % 8; if (E.i === 0) E.bar++;
+    if (!rs && E.n % 8 === 0 && E.next) { E.m = E.next; E.next = null; lofiLP.frequency.setTargetAtTime(E.m.lp, E.t, .5); }
+    const m = E.m, e8 = 60/m.bpm/2;
+    E.i = E.n % 8; E.bar = Math.floor(E.n/8);
+    const t = E.t + ((E.i % 2) ? e8*(m.swing - .5)*2 : 0);
+    if (t > ac.currentTime - .02) { seedStep(E.n); if (st.src === 'lofi') step(m, E.i, t, e8); ambStep(t, e8); }
+    E.t += e8; E.n++;
   }
 }
 function step(m, i, t, e8) {
   const ch = m.prog[E.bar % m.prog.length], fill = E.bar % 8 === 7, drums = m.kit !== 'none';
   if (i === 0) { if (m.voice === 'pad') ch.forEach(n => pad(n, t, e8*8)); else ch.forEach((n, k) => keys(n, t + k*.018, e8*7.5, .085)); bass(ch[0] - 12, t, e8*3, .32); }
-  if (m.voice === 'keys' && i === 5 && Math.random() < .35) ch.slice(1).forEach((n, k) => keys(n, t + k*.015, e8*2.5, .045));
-  if (drums && i === 4 && Math.random() < .6) bass(ch[0] - 12 + (Math.random() < .5 ? 7 : 0), t, e8*2, .25);
-  if (drums && i === 3 && Math.random() < .3) bass(ch[0] - 12, t, e8, .2);
+  if (m.voice === 'keys' && i === 5 && rnd() < .35) ch.slice(1).forEach((n, k) => keys(n, t + k*.015, e8*2.5, .045));
+  if (drums && i === 4 && rnd() < .6) bass(ch[0] - 12 + (rnd() < .5 ? 7 : 0), t, e8*2, .25);
+  if (drums && i === 3 && rnd() < .3) bass(ch[0] - 12, t, e8, .2);
   if (m.kit === 'lofi' || m.kit === 'busy') {
-    if (i === 0 || (i === 5 && Math.random() < .45) || (m.kit === 'busy' && i === 4 && Math.random() < .4)) kick(t, .8);
+    if (i === 0 || (i === 5 && rnd() < .45) || (m.kit === 'busy' && i === 4 && rnd() < .4)) kick(t, .8);
     if (i === 2 || i === 6) snare(t, .5);
     if (fill && i === 7) snare(t, .22);
-    if (Math.random() < (m.kit === 'busy' ? .95 : .8)) hat(t, (i % 2 ? .45 : .8)*(.7 + Math.random()*.3));
+    if (rnd() < (m.kit === 'busy' ? .95 : .8)) hat(t, (i % 2 ? .45 : .8)*(.7 + rnd()*.3));
   } else if (m.kit === 'brush') {
     if (i === 0) kick(t, .45);
     if (i === 2 || i === 6) brush(t, .5);
-    if (i % 2 && Math.random() < .6) hat(t, .25);
+    if (i % 2 && rnd() < .6) hat(t, .25);
   }
-  if (Math.random() < m.mel && !(i === 0 && Math.random() < .5)) {
+  if (rnd() < m.mel && !(i === 0 && rnd() < .5)) {
     const pool = ch.map(n => n + 12).concat(ch.map(n => n + 24), [ch[0] + 14, ch[0] + 26]).filter(n => n >= 62 && n <= 86);
-    let n = pool[Math.floor(Math.random()*pool.length)]; if (n === E.last) n = pool[(pool.indexOf(n) + 1) % pool.length]; E.last = n;
-    keys(n, t, m.voice === 'pad' ? e8*4 : e8*(1 + Math.random()*2), m.voice === 'pad' ? .045 : .06);
+    let n = pool[Math.floor(rnd()*pool.length)];
+    keys(n, t, m.voice === 'pad' ? e8*4 : e8*(1 + rnd()*2), m.voice === 'pad' ? .045 : .06);
   }
 }
 function ambStep(t, e8) {
@@ -950,10 +1000,11 @@ function applyMood(id) {
   $('moodName').textContent = m.name + (st.auto ? ' (auto)' : '');
   document.querySelectorAll('#moods button').forEach(b => b.classList.toggle('on', st.auto ? b.dataset.m === 'auto' : b.dataset.m === id));
   if (scene !== id) setScene(id);
-  if (ac) { if (!E.m) E.m = m; else if (E.m !== m) E.next = m; setAmb(m); }
+  if (ac) { if (!E.m) E.m = m; else if (E.m !== m && !(room && room.state)) E.next = m; setAmb(m); }
 }
 $('moods').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (room && room.state) { if (b.dataset.m !== 'auto' && b.dataset.m !== room.state.mood) roomPatch({mood:b.dataset.m, startAt:Date.now() + 700}); return; }
   if (b.dataset.m === 'auto') { st.auto = true; st.mood = autoMood(new Date().getHours()); } else { st.auto = false; st.mood = b.dataset.m; }
   save(); applyMood(st.mood);
 });
@@ -974,7 +1025,7 @@ function setPlaying(p) {
   playing = p; $('bPlay').textContent = p ? 'Pause' : 'Play';
   if (!ac) return;
   if (p) { keepAlive(); if (ac.resume) ac.resume(); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(1, ac.currentTime, .3); if (st.src === 'tracks' && tracks.length) au.play().catch(() => {}); wake(); }
-  else { E.run = false; master.gain.setTargetAtTime(0, ac.currentTime, .25); au.pause(); if (ka) ka.pause(); }
+  else { E.run = false; E.anchor = null; master.gain.setTargetAtTime(0, ac.currentTime, .25); au.pause(); if (ka) ka.pause(); }
 }
 $('bPlay').onclick = () => setPlaying(!playing);
 
@@ -985,8 +1036,21 @@ $('bDim').onclick = () => { st.dim = !st.dim; save(); tick(); };
 
 const F = {mode:'focus', left:1500, run:false};
 const mmss = s => String(Math.floor(s/60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-$('bFocus').onclick = () => { F.run = !F.run; tick(); };
-$('bReset').onclick = () => { F.run = false; F.mode = 'focus'; F.left = 1500; tick(); };
+function fview() {
+  if (!room || !room.state) return F;
+  const f = room.state.focus, now = Date.now();
+  if (!f.run) return {mode:f.mode, run:false, left:f.left};
+  while (now >= f.endsAt) { const late = now - f.endsAt; f.mode = f.mode === 'focus' ? 'break' : 'focus'; f.endsAt += (f.mode === 'focus' ? 1500 : 300)*1000; if (late < 5000) chime(); }
+  return {mode:f.mode, run:true, left:Math.max(0, Math.ceil((f.endsAt - now)/1000))};
+}
+$('bFocus').onclick = () => {
+  if (room && room.state) { const v = fview(); roomPatch({focus:v.run ? {run:false, mode:v.mode, left:v.left, endsAt:0} : {run:true, mode:v.mode, left:v.left, endsAt:Date.now() + v.left*1000}}); return; }
+  F.run = !F.run; tick();
+};
+$('bReset').onclick = () => {
+  if (room && room.state) { roomPatch({focus:{run:false, mode:'focus', left:1500, endsAt:0}}); return; }
+  F.run = false; F.mode = 'focus'; F.left = 1500; tick();
+};
 
 let lastMin = -1;
 function tick() {
@@ -997,7 +1061,7 @@ function tick() {
   const h = d.getHours();
   $('dim').style.opacity = st.dim && (h >= 23 || h < 6) ? .5 : 0;
   $('bDim').textContent = 'Night dim: ' + (st.dim ? 'on' : 'off'); $('bDim').classList.toggle('on', st.dim);
-  if (d.getMinutes() !== lastMin) { lastMin = d.getMinutes(); if (st.auto) { const m = autoMood(h); if (m !== st.mood) { st.mood = m; save(); applyMood(m); } } }
+  if (d.getMinutes() !== lastMin) { lastMin = d.getMinutes(); if (st.auto && !room) { const m = autoMood(h); if (m !== st.mood) { st.mood = m; save(); applyMood(m); } } }
   if (sleepEnd) {
     const left = Math.max(0, Math.ceil((sleepEnd - Date.now())/60000));
     $('bSleep').textContent = `Sleep: ${left} min`; $('bSleep').classList.add('on');
@@ -1010,15 +1074,17 @@ function tick() {
   } else { $('bSleep').textContent = 'Sleep: off'; $('bSleep').classList.remove('on'); $('sleepPill').hidden = true; }
   $('soundPill').hidden = !(ac && playing && ac.state !== 'running');
   updPrayer();
-  const full = F.mode === 'focus' ? 1500 : 300;
-  $('bFocus').textContent = (F.run ? 'Pause ' : F.left === full && F.mode === 'focus' ? 'Focus ' : 'Resume ') + mmss(F.left);
-  $('bFocus').classList.toggle('on', F.run);
-  $('bReset').hidden = !(F.run || F.left !== full || F.mode !== 'focus');
-  const showF = F.run || F.left !== full || F.mode !== 'focus';
-  $('focusPill').hidden = !showF; $('focusPill').textContent = (F.mode === 'focus' ? 'Focus ' : 'Break ') + mmss(F.left) + (F.run ? '' : ' (paused)');
+  const Fv = fview();
+  const full = Fv.mode === 'focus' ? 1500 : 300;
+  $('bFocus').textContent = (Fv.run ? 'Pause ' : Fv.left === full && Fv.mode === 'focus' ? 'Focus ' : 'Resume ') + mmss(Fv.left);
+  $('bFocus').classList.toggle('on', Fv.run);
+  $('bReset').hidden = !(Fv.run || Fv.left !== full || Fv.mode !== 'focus');
+  const showF = Fv.run || Fv.left !== full || Fv.mode !== 'focus';
+  $('focusPill').hidden = !showF; $('focusPill').textContent = (Fv.mode === 'focus' ? 'Focus ' : 'Break ') + mmss(Fv.left) + (Fv.run ? '' : ' (paused)');
 }
+  updRoomUI();
 setInterval(() => {
-  if (F.run) { F.left--; if (F.left <= 0) { chime(); F.mode = F.mode === 'focus' ? 'break' : 'focus'; F.left = F.mode === 'focus' ? 1500 : 300; } }
+  if (!(room && room.state) && F.run) { F.left--; if (F.left <= 0) { chime(); F.mode = F.mode === 'focus' ? 'break' : 'focus'; F.left = F.mode === 'focus' ? 1500 : 300; } }
   tick();
 }, 1000);
 
@@ -1037,6 +1103,7 @@ function start() {
   if (ac) return;
   initAudio(); intro.classList.add('gone');
   setPlaying(true); applyMood(st.mood); setSrc(st.src); loadTracks(); poke();
+  if (window.__pendingRoom) { window.__pendingRoom = null; openRoom(); }
 }
 intro.addEventListener('click', start);
 intro.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') start(); });
@@ -1237,6 +1304,117 @@ function loadAdhan() {
   if (!db) return;
   try { const q = db.transaction('adhan').objectStore('adhan').get('main'); q.onsuccess = async () => { if (!q.result) return; adhanBlob = q.result.blob; $('adhanName').textContent = 'Adhan: ' + q.result.name; await decodeAdhan(); }; } catch (e) {}
 }
+
+/* ================= group rooms ================= */
+const SB_URL = 'https://meagijqtkxjvsvmwfikw.supabase.co', SB_KEY = 'sb_publishable_KLqAPpCWxMMw21sfCakheg_MZZr8ka8';
+const WORDS = ['MOON', 'RAIN', 'NEON', 'STAR', 'LOFI', 'YORU', 'WAVE', 'SNOW', 'CAFE', 'BEAT', 'JAZZ', 'DUSK', 'MIST', 'GLOW', 'TIDE', 'ROOF'];
+const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+let sbClient = null;
+const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
+const normCode = v => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); const m = t.match(/^([A-Z]{4})(\d{3})$/); return m ? m[1] + '-' + m[2] : null; };
+const newCode = () => WORDS[Math.floor(Math.random()*WORDS.length)] + '-' + String(Math.floor(Math.random()*1000)).padStart(3, '0');
+
+/* transport: Supabase Realtime in the app, a local BroadcastChannel stand-in for testing */
+async function supabaseTransport(code, me, h) {
+  if (!window.supabase) await loadScript('vendor/supabase-2.119.0.js');
+  sbClient = sbClient || window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:false, autoRefreshToken:false}});
+  const ch = sbClient.channel('yoru-' + code, {config:{broadcast:{self:false}, presence:{key:me.id}}});
+  ch.on('broadcast', {event:'m'}, ({payload}) => h.msg(payload));
+  ch.on('presence', {event:'sync'}, () => h.members(Object.values(ch.presenceState()).map(a => a[0])));
+  ch.subscribe(async status => {
+    if (status === 'SUBSCRIBED') { await ch.track(me); h.ready(); }
+    else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') h.error();
+  });
+  return {send:p => ch.send({type:'broadcast', event:'m', payload:p}), leave:() => sbClient.removeChannel(ch)};
+}
+function localTransport(code, me, h) {
+  const bc = new BroadcastChannel('yoru-' + code), seen = new Map();
+  const list = () => { const now = Date.now(); for (const [k, v] of seen) if (now - v.at > 4000 && k !== me.id) seen.delete(k); seen.set(me.id, {m:me, at:now}); h.members([...seen.values()].map(v => v.m)); };
+  bc.onmessage = e => { const d = e.data; if (d.pres) { seen.set(d.pres.id, {m:d.pres, at:Date.now()}); list(); } else if (d.bye) { seen.delete(d.bye); list(); } else h.msg(d); };
+  const beat = setInterval(() => { bc.postMessage({pres:me}); list(); }, 1000);
+  bc.postMessage({pres:me}); setTimeout(() => { list(); h.ready(); }, 50);
+  return {send:p => bc.postMessage(p), leave:() => { clearInterval(beat); bc.postMessage({bye:me.id}); bc.close(); }};
+}
+
+async function joinRoom(code, create) {
+  const name = ($('rName').value || '').trim().slice(0, 20);
+  if (!name) { rStatus('Type your name first so friends know who you are.'); $('rName').focus(); return; }
+  st.name = name; save();
+  if (!ac) start();
+  if (room) leaveRoom();
+  const me = {id:myId, name, joinedAt:Date.now()};
+  room = {code, me, members:[me], state:null, t:null, creating:create};
+  if (create) room.state = {v:Date.now(), mood:st.mood, startAt:Date.now() + 700, seed:(Math.random()*2**31)|0, focus:{run:false, mode:'focus', left:1500, endsAt:0}};
+  rStatus(create ? 'Opening your room…' : `Joining ${code}…`); renderRoom();
+  const h = {
+    msg:d => {
+      if (!room) return;
+      if (d.t === 'hello') { if (room.state && amOldest()) room.t.send({t:'state', state:room.state}); }
+      else if (d.t === 'state' && d.state && (!room.state || d.state.v > room.state.v)) { applyRoomState(d.state); }
+    },
+    members:list => { if (!room) return; room.members = list.sort((a, b) => a.joinedAt - b.joinedAt); renderRoom(); updRoomUI(); },
+    ready:() => {
+      if (!room) return;
+      if (room.state) { applyRoomState(room.state); room.t.send({t:'state', state:room.state}); rStatus(''); }
+      else {
+        room.t.send({t:'hello'});
+        setTimeout(() => { if (room && !room.state && room.code === code) room.t.send({t:'hello'}); }, 1500);
+        setTimeout(() => { if (room && !room.state && room.code === code) { leaveRoom(); rStatus(`No one is in room ${code} right now. Check the code with your friend.`); } }, 5000);
+      }
+    },
+    error:() => { if (room && room.code === code) { leaveRoom(); rStatus("Couldn't connect to the room. Check your internet and try again."); } }
+  };
+  try { room.t = window.YORU_LOCAL_ROOMS ? localTransport(code, me, h) : await supabaseTransport(code, me, h); }
+  catch (e) { room = null; rStatus("Couldn't load group rooms here. Open Yoru Radio from miraj-world.github.io/yoru_radio to use them."); renderRoom(); }
+}
+const amOldest = () => room.members.length === 0 || room.members[0].id === myId;
+function applyRoomState(s) {
+  room.state = s; room.creating = false;
+  st.auto = false; if (st.mood !== s.mood) { st.mood = s.mood; save(); }
+  applyMood(s.mood); rStatus(''); renderRoom(); tick();
+}
+function roomPatch(patch) {
+  if (!room || !room.state) return;
+  const s = {...room.state, ...patch, v:Math.max(Date.now(), room.state.v + 1)};
+  applyRoomState(s); room.t.send({t:'state', state:s});
+}
+function leaveRoom() {
+  if (!room) return;
+  try { room.t && room.t.leave(); } catch (e) {}
+  room = null; E.run = false; E.anchor = null; E.seed = (Math.random()*2**31)|0;
+  if (location.hash.startsWith('#room-')) history.replaceState(null, '', location.pathname + location.search);
+  renderRoom(); tick();
+}
+const rStatus = msg => { $('rStatus').textContent = msg; $('rStatus').hidden = !msg; };
+const inviteLink = () => location.origin + location.pathname + '#room-' + room.code.replace('-', '');
+function renderRoom() {
+  const inRoom = !!(room && room.state);
+  $('rOut').hidden = inRoom || !!room; $('rIn').hidden = !inRoom;
+  if (!inRoom) return;
+  $('rCode').textContent = room.code; $('rLink').textContent = inviteLink();
+  const ul = $('rMembers'); ul.textContent = '';
+  for (const m of room.members) { const li = document.createElement('li'); li.textContent = m.name; if (m.id === myId) { const y = document.createElement('small'); y.textContent = ' (you)'; li.append(y); } ul.append(li); }
+}
+function updRoomUI() {
+  const inRoom = !!(room && room.state), pill = $('roomPill');
+  pill.hidden = !inRoom; $('bRoom').classList.toggle('on', inRoom); $('bRoom').textContent = inRoom ? 'Room ' + room.code : 'Group room';
+  if (inRoom) { const n = room.members.length; pill.textContent = `Room ${room.code} · ${n} ${n === 1 ? 'person' : 'people'}`; }
+}
+const openRoom = () => { $('rName').value = st.name || ''; renderRoom(); $('rsheet').hidden = false; };
+$('bRoom').onclick = openRoom; $('roomPill').onclick = openRoom;
+$('rClose').onclick = () => { $('rsheet').hidden = true; };
+$('rsheet').addEventListener('click', e => { if (e.target.id === 'rsheet') $('rsheet').hidden = true; });
+$('rCreate').onclick = () => joinRoom(newCode(), true);
+$('rJoin').onclick = () => { const c = normCode($('rJoinCode').value); if (!c) { rStatus('Room codes look like MOON-427.'); return; } joinRoom(c, false); };
+$('rJoinCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('rJoin').click(); });
+$('rLeave').onclick = leaveRoom;
+$('rShare').onclick = async () => {
+  const text = `Join my Yoru Radio room ${room.code}`, url = inviteLink();
+  try { if (navigator.share) { await navigator.share({title:'Yoru Radio', text, url}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(`${text}: ${url}`); rStatus('Invite link copied.'); } catch (e) { rStatus('Copy the link below and send it to your friends.'); }
+};
+if (window.YORU_LOCAL_ROOMS) window.__y = {E, fview, get room() { return room; }};
+{ const m = location.hash.match(/^#room-([A-Za-z]{4}\d{3})$/); if (m) { const c = normCode(m[1]); if (c) { $('rJoinCode').value = c; window.__pendingRoom = c; } } }
 
 applyStyle(st.style); applyMood(st.mood); setSrc(st.src); tick();
 requestAnimationFrame(frameLoop);
