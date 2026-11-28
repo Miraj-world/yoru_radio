@@ -15,6 +15,17 @@ Each mood has its own animated scene, generated music and ambient sounds:
 | Space drift | Ringed planet through a porthole, shooting stars | Dreamy pads, low drone |
 | Rooftop chill | Dusk skyline, clouds, blinking antenna lights | Head-nod lofi, city air |
 
+## Art styles
+
+Any mood can be shown in any of six styles:
+
+- **Anime**: the original look, with bright skies and glowing lights
+- **Cinematic**: a film look, with grain, bloom, letterbox bars and color grading
+- **Sketch**: a live pencil drawing on paper, with hatching and a slight line "boil"
+- **Watercolor**: soft, bleeding colors on textured paper
+- **Pixel**: chunky retro pixel art with a reduced palette
+- **Retro VHS**: scanlines, tracking roll, color bleed and a PLAY tag
+
 ## Features
 
 - Lofi beats generated live with the Web Audio API, so they never loop exactly
@@ -38,4 +49,4 @@ On an iPad, open it in Safari, then use Share → Add to Home Screen. Set Auto-L
 
 ## Tech
 
-Plain HTML, CSS and JavaScript. The scenes are drawn on a `<canvas>`, and all music and ambience are synthesized in the browser.
+Plain HTML, CSS and JavaScript. The scenes are drawn on a `<canvas>`, the art styles are applied as post-processing on each frame, and all music and ambience are synthesized in the browser.

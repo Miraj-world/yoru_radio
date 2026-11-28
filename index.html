@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#120a1a">
 <title>Yoru Radio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Caveat:wght@700&family=VT323&family=Silkscreen:wght@700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cozy, late-night, anime slice-of-life
    IDEA: a window you leave on in your room, like the ones in anime study scenes
@@ -20,7 +20,33 @@ html,body{margin:0;height:100%;background:#120a1a;color:var(--ink);font:500 16px
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 3s}
 #hud{position:fixed;top:calc(env(safe-area-inset-top) + 18px);left:calc(env(safe-area-inset-left) + 26px);pointer-events:none;text-shadow:0 2px 24px rgba(10,0,30,.55)}
-#clock{font:800 clamp(60px,10vw,124px)/1 "M PLUS Rounded 1c",system-ui,sans-serif;letter-spacing:-.02em}
+#clock{font:var(--cw,800) var(--cs,clamp(60px,10vw,124px))/1 var(--cf,"M PLUS Rounded 1c"),system-ui,sans-serif;letter-spacing:-.02em}
+/* art styles: CSS does the grading and overlays, the canvas does the drawing changes */
+#fx{display:contents}
+#fx i{position:fixed;inset:0;display:none;pointer-events:none}
+canvas{transition:filter .8s}
+[data-style=cinematic] canvas{filter:contrast(1.1) saturate(.82) sepia(.12)}
+[data-style=cinematic] #fx .vig,[data-style=cinematic] #fx .grain,[data-style=cinematic] #fx .bars{display:block}
+[data-style=watercolor] canvas{filter:saturate(.88) contrast(.92) brightness(1.08)}
+[data-style=watercolor] #fx .vig{display:block;opacity:.5}
+[data-style=pixel] canvas{image-rendering:pixelated}
+[data-style=vhs] canvas{filter:saturate(1.4) contrast(1.12) hue-rotate(-8deg) blur(.5px);animation:jit 7s steps(1) infinite}
+[data-style=vhs] #fx .scan,[data-style=vhs] #fx .grain,[data-style=vhs] #fx .roll,[data-style=vhs] #fx .tag,[data-style=vhs] #fx .vig{display:block}
+#fx .vig{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.55))}
+#fx .grain{background-image:var(--grain);opacity:.06;animation:grain .5s steps(5) infinite;inset:-50%}
+#fx .bars{background:linear-gradient(#000 0 7%,transparent 7% 93%,#000 93%)}
+#fx .scan{background:repeating-linear-gradient(rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+#fx .roll{background:linear-gradient(transparent,rgba(255,255,255,.07) 45%,rgba(255,255,255,.12) 50%,transparent);height:18%;inset:auto 0 auto 0;animation:roll 9s linear infinite}
+#fx .tag{inset:auto;top:calc(env(safe-area-inset-top) + 22px);right:28px;font:40px/1 VT323,monospace;color:#e9ffe9;text-shadow:2px 0 rgba(255,0,80,.7),-2px 0 rgba(0,200,255,.7)}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-8%,5%)}40%{transform:translate(6%,-9%)}60%{transform:translate(-4%,8%)}80%{transform:translate(9%,3%)}}
+@keyframes roll{from{top:-20%}to{top:110%}}
+@keyframes jit{0%,93%{transform:none}94%{transform:translateX(3px)}96%{transform:translateX(-2px)}98%{transform:translateX(1px)}}
+[data-style=cinematic]{--cf:"Cormorant Garamond";--cw:600}
+[data-style=sketch],[data-style=watercolor]{--cf:Caveat;--cw:700;--cs:clamp(70px,12vw,140px)}
+[data-style=pixel]{--cf:Silkscreen;--cw:700;--cs:clamp(44px,7vw,88px)}
+[data-style=vhs]{--cf:VT323;--cw:400;--cs:clamp(70px,12vw,140px)}
+[data-style=sketch] #hud{text-shadow:none;color:#2c2a33}[data-style=sketch] #sub{color:#4a4652}[data-style=sketch] #sub b{color:#a3285e}
+@media(prefers-reduced-motion:reduce){#fx .grain,#fx .roll,[data-style=vhs] canvas{animation:none}}
 #clock small{font-size:.28em;margin-left:.25em;font-weight:700;opacity:.8}
 #sub{font-size:17px;color:var(--dim);margin-top:6px}
 #sub b{color:var(--acc);font-weight:700}
@@ -58,6 +84,7 @@ body.idle #tapHint{opacity:.5}
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="fx"><i class="grain"></i><i class="scan"></i><i class="roll"></i><i class="vig"></i><i class="bars"></i><i class="tag">PLAY</i></div>
 <div id="dim"></div>
 <div id="hud">
   <div id="clock">--:--</div>
@@ -66,6 +93,7 @@ body.idle #tapHint{opacity:.5}
 </div>
 <div id="panel">
   <div class="row scroll" id="moods"></div>
+  <div class="row scroll" id="styles"></div>
   <div class="row">
     <div class="seg" id="src">
       <button data-s="lofi">Lofi beats</button><button data-s="amb">Ambience only</button><button data-s="tracks">My songs</button>
@@ -119,7 +147,7 @@ const MOODS = [
 const byId = id => MOODS.find(m => m.id === id) || MOODS[0];
 function autoMood(h) { return h >= 6 && h < 12 ? 'drive' : h < 17 && h >= 12 ? 'roof' : h >= 17 && h < 20 ? 'rain' : h >= 20 && h < 23 ? 'study' : (h >= 23 || h < 2) ? 'cabin' : 'space'; }
 
-const st = {mood:'rain', auto:false, src:'lofi', vm:70, va:60, dim:true};
+const st = {mood:'rain', auto:false, src:'lofi', vm:70, va:60, dim:true, style:'anime'};
 try { const s = JSON.parse(localStorage.getItem('yoru') || '{}'); for (const k in st) if (typeof s[k] === typeof st[k]) st[k] = s[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem('yoru', JSON.stringify(st)); } catch (e) {} };
 
@@ -503,6 +531,7 @@ function frameLoop(now) {
   const dt = Math.min(.1, (now - (lastT || now))/1000); lastT = now; lastDraw = now;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   if (sstate) SC[scene].draw(ctx, sstate, now/1000, dt);
+  post(now);
   if (snapA > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = snapA; ctx.drawImage(snap, 0, 0); ctx.globalAlpha = 1; snapA -= dt/1.6; }
 }
 
@@ -789,7 +818,65 @@ intro.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ')
 
 resize();
 if (st.auto) st.mood = autoMood(new Date().getHours());
-applyMood(st.mood); setSrc(st.src); tick();
+
+/* ================= art styles ================= */
+const STYLES = [['anime','Anime'],['cinematic','Cinematic'],['sketch','Sketch'],['watercolor','Watercolor'],['pixel','Pixel'],['vhs','Retro VHS']];
+const fxC = document.createElement('canvas'), fxX = fxC.getContext('2d', {willReadFrequently:true});
+const outC = document.createElement('canvas'), outX = outC.getContext('2d');
+let lastSketch = 0, L = null;
+function small(w) { const sw = Math.max(80, Math.round(w)), sh = Math.max(60, Math.round(sw*H/W)); if (fxC.width !== sw || fxC.height !== sh) { fxC.width = sw; fxC.height = sh; } fxX.imageSmoothingEnabled = true; fxX.drawImage(cv, 0, 0, sw, sh); return [sw, sh]; }
+function posterize(sw, sh, levels) { const id = fxX.getImageData(0, 0, sw, sh), d = id.data, k = (levels - 1)/255; for (let i = 0; i < d.length; i += 4) { d[i] = Math.round(d[i]*k)/k; d[i+1] = Math.round(d[i+1]*k)/k; d[i+2] = Math.round(d[i+2]*k)/k; } fxX.putImageData(id, 0, 0); }
+function full(src, alpha = 1, op = 'source-over', smooth = true) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = alpha; ctx.globalCompositeOperation = op; ctx.imageSmoothingEnabled = smooth; ctx.drawImage(src, 0, 0, cv.width, cv.height); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = true; }
+function sketch(now) {
+  if (now - lastSketch > 110 || outC.width < 2) {
+    lastSketch = now;
+    const [sw, sh] = small(Math.min(460, W/2.2)), id = fxX.getImageData(0, 0, sw, sh), d = id.data, n = sw*sh;
+    if (!L || L.length !== n) L = new Float32Array(n);
+    let mx = .05; for (let i = 0; i < n; i++) { const v = (d[i*4]*.3 + d[i*4+1]*.59 + d[i*4+2]*.11)/255; L[i] = Math.sqrt(v); if (L[i] > mx) mx = L[i]; }
+    const boil = Math.floor(now/330) % 3;
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+      const i = y*sw + x;
+      let ink = 0;
+      if (x > 0 && y > 0 && x < sw - 1 && y < sh - 1) {
+        const gx = L[i-sw+1] + 2*L[i+1] + L[i+sw+1] - L[i-sw-1] - 2*L[i-1] - L[i+sw-1];
+        const gy = L[i+sw-1] + 2*L[i+sw] + L[i+sw+1] - L[i-sw-1] - 2*L[i-sw] - L[i-sw+1];
+        ink = Math.min(1, Math.hypot(gx, gy)*2.2);
+      }
+      const sh2 = L[i]/mx;
+      let tone = 0;
+      if (sh2 < .62 && (x - y + boil) % 5 === 0) tone = .38;
+      if (sh2 < .38 && (x + y + boil) % 5 === 0) tone = .55;
+      if (sh2 < .2 && (x + boil) % 3 === 0) tone = .7;
+      const v = 1 - Math.max(ink*.95, tone, (1 - sh2)*.12);
+      const j = i*4; d[j] = 246*v + 44*(1 - v); d[j+1] = 240*v + 42*(1 - v); d[j+2] = 228*v + 52*(1 - v);
+    }
+    if (outC.width !== sw || outC.height !== sh) { outC.width = sw; outC.height = sh; }
+    outX.putImageData(id, 0, 0);
+  }
+  full(outC);
+}
+function post(now) {
+  const s = st.style;
+  if (s === 'pixel') { const [sw, sh] = small(Math.max(140, W/5)); posterize(sw, sh, 6); full(fxC, 1, 'source-over', false); }
+  else if (s === 'sketch') { sketch(now); paperOver(.6); }
+  else if (s === 'watercolor') { const [sw, sh] = small(W/5); posterize(sw, sh, 9); full(fxC, .45); small(W/18); full(fxC, .45); paperOver(.9); }
+  else if (s === 'cinematic') { small(W/8); full(fxC, .4, 'screen'); }
+}
+function texture(size, fn) { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), id = x.createImageData(size, size); fn(id.data); x.putImageData(id, 0, 0); return 'url(' + c.toDataURL() + ')'; }
+document.documentElement.style.setProperty('--grain', texture(220, d => { for (let i = 0; i < d.length; i += 4) { const v = Math.random()*255; d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255; } }));
+const paperC = document.createElement('canvas'); paperC.width = paperC.height = 256;
+{ const x = paperC.getContext('2d'), id = x.createImageData(256, 256), d = id.data; for (let i = 0; i < d.length; i += 4) { const v = 228 + Math.random()*27; d[i] = v; d[i+1] = v - 4; d[i+2] = v - 14; d[i+3] = 255; } x.putImageData(id, 0, 0); }
+let paperPat = null;
+function paperOver(a) { paperPat = paperPat || ctx.createPattern(paperC, 'repeat'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = paperPat; ctx.fillRect(0, 0, cv.width, cv.height); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+$('styles').innerHTML = STYLES.map(([id, name]) => `<button data-st="${id}">${name}</button>`).join('');
+function applyStyle(id) {
+  if (!STYLES.some(x => x[0] === id)) id = 'anime';
+  st.style = id; document.documentElement.dataset.style = id; outC.width = 1; lastSketch = 0;
+  document.querySelectorAll('#styles button').forEach(b => b.classList.toggle('on', b.dataset.st === id));
+}
+$('styles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; applyStyle(b.dataset.st); save(); });
+
+applyStyle(st.style); applyMood(st.mood); setSrc(st.src); tick();
 requestAnimationFrame(frameLoop);
 }
 </script>
