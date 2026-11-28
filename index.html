@@ -136,6 +136,27 @@ body.idle #tapHint{opacity:.5}
 #ytBox{display:grid;gap:8px}
 #ytLink,#songLink{flex:1 1 240px;font:600 16px "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;min-height:44px;padding:0 16px}
 #ytRecent button{max-width:240px;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:44px;font-weight:600}
+#storyPill{pointer-events:auto;cursor:pointer;border:0;color:var(--ink);font:700 15px "M PLUS Rounded 1c",system-ui,sans-serif;min-height:0;background:rgba(20,10,35,.5)}
+#story{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 44px);transform:translateX(-50%);width:min(760px,calc(100% - 48px));text-align:center;pointer-events:none;transition:opacity .6s}
+#story[hidden]{display:none}
+body:not(.idle) #story{opacity:0}
+#storyLine{margin:0;font:600 clamp(19px,2.4vw,27px)/1.45 "M PLUS Rounded 1c",system-ui,sans-serif;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.6);text-wrap:balance;transition:opacity 1.2s,transform 1.2s}
+#storyLine.out{opacity:0;transform:translateY(8px)}
+#storyCard{position:fixed;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.6s;background:radial-gradient(ellipse at center,rgba(10,5,20,.55),transparent 65%)}
+#storyCard.show{opacity:1}
+#storyCard small{display:block;font:700 16px "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--acc);margin-bottom:8px}
+#storyCard b{display:block;font:800 clamp(40px,7vw,72px)/1.05 "M PLUS Rounded 1c",system-ui,sans-serif;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+[data-style=sketch] #storyLine,[data-style=sketch] #storyCard b{color:#2c2a33;text-shadow:none}
+#ssheet{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(8,4,16,.6);padding:16px}
+#ssheet[hidden]{display:none}
+#ssheet .card{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#1a1030;border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:18px;display:grid;gap:12px}
+#ssheet h2{margin:0;font-size:22px}
+#ssheet h3{margin:4px 0 0;font-size:16px;color:var(--dim)}
+#sList{margin:0;padding-left:26px;display:grid;gap:4px;color:var(--dim)}
+#sList li{padding:6px 8px;border-radius:10px}
+#sList li.past{opacity:.55}
+#sList li.now{background:var(--acc);color:#241030;font-weight:800}
+@media(prefers-reduced-motion:reduce){#storyLine{transition:opacity 1.2s}}
 #intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,rgba(60,30,90,.55),rgba(18,10,26,.92) 70%);cursor:pointer}
 #intro h1{font:800 clamp(44px,8vw,80px)/1.05 "M PLUS Rounded 1c",system-ui,sans-serif;margin:0 0 12px}
 #intro h1 span{color:var(--acc)}
@@ -153,7 +174,7 @@ body.idle #tapHint{opacity:.5}
 <div id="hud">
   <div id="clock">--:--</div>
   <div id="sub"><span id="date"></span> · <b id="moodName"></b></div>
-  <span class="pill" id="soundPill" hidden>Sound is paused by iPad. Tap the screen.</span><span class="pill" id="focusPill" hidden></span><span class="pill" id="sleepPill" hidden></span><button class="pill" id="roomPill" hidden></button>
+  <span class="pill" id="soundPill" hidden>Sound is paused by iPad. Tap the screen.</span><span class="pill" id="focusPill" hidden></span><span class="pill" id="sleepPill" hidden></span><button class="pill" id="roomPill" hidden></button><button class="pill" id="storyPill" hidden></button>
   <div id="pcard" role="button" tabindex="0" aria-label="Prayer times">
     <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="4"/><circle id="pring" cx="26" cy="26" r="22" fill="none" style="stroke:var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 26 26)"/><g class="moon"><path d="M29 15a11 11 0 1 0 0 22a8.5 8.5 0 1 1 0-22z" fill="#fff0bd"/></g></svg>
     <div><div class="t1" id="pt1">Prayer times</div><div class="t2" id="pt2">Tap to set your location</div></div>
@@ -185,7 +206,7 @@ body.idle #tapHint{opacity:.5}
   </div>
   <div class="row">
     <button id="bFocus">Focus 25:00</button><button id="bReset" hidden>Reset</button>
-    <button id="bRoom">Group room</button><button id="bPrayer">Prayer times</button><button id="bSleep">Sleep: off</button><button id="bDim">Night dim: on</button>
+    <button id="bStory">Story</button><button id="bRoom">Group room</button><button id="bPrayer">Prayer times</button><button id="bSleep">Sleep: off</button><button id="bDim">Night dim: on</button>
   </div>
 </div>
 <div id="tapHint">Tap for controls</div>
@@ -222,6 +243,17 @@ body.idle #tapHint{opacity:.5}
     <h3>In the room</h3>
     <ul id="rMembers"></ul>
   </div>
+</div></div>
+<div id="story" hidden><p id="storyLine" class="out"></p></div>
+<div id="storyCard" aria-live="polite"><div><small id="cardSmall"></small><b id="cardBig"></b></div></div>
+<div id="ssheet" hidden><div class="card" role="dialog" aria-label="Kuro's Night">
+  <div class="sh"><h2>Kuro's Night</h2><button id="sClose">Done</button></div>
+  <p class="note">A little black cat named Kuro sets out across the city for one night. The story moves through eight moods, with music to match, and Kuro shows up in every scene. In a group room, everyone follows the story together.</p>
+  <h3>Pace</h3>
+  <div class="row" id="sPace"></div>
+  <p class="note" id="sPaceNote"></p>
+  <div class="row"><button id="sStart" class="on">Start the story</button><button id="sNext" hidden>Next chapter</button><button id="sStop" hidden>Stop story</button></div>
+  <ol id="sList"></ol>
 </div></div>
 <div id="banner" hidden><div>
   <svg viewBox="0 0 220 200" aria-hidden="true"><circle class="bglow" cx="110" cy="100" r="72" fill="rgba(255,230,160,.13)"/><g class="bmoon"><path d="M126 48a54 54 0 1 0 0 104a42 42 0 1 1 0-104z" fill="#fff0bd"/></g><circle class="bstar" cx="162" cy="58" r="4" fill="#fff"/><circle class="bstar" style="animation-delay:.8s" cx="184" cy="112" r="3" fill="#fff"/><circle class="bstar" style="animation-delay:1.6s" cx="38" cy="48" r="3" fill="#fff"/><circle class="bstar" style="animation-delay:1.2s" cx="56" cy="164" r="2.5" fill="#fff"/></svg>
@@ -268,7 +300,7 @@ const MOODS = [
 const byId = id => MOODS.find(m => m.id === id) || MOODS[0];
 function autoMood(h) { return h >= 6 && h < 12 ? 'drive' : h < 17 && h >= 12 ? 'roof' : h >= 17 && h < 20 ? 'rain' : h >= 20 && h < 23 ? 'study' : (h >= 23 || h < 2) ? 'cabin' : 'space'; }
 
-const st = {mood:'rain', auto:false, src:'lofi', vm:70, va:60, dim:true, style:'anime', name:'', ytRecent:[]};
+const st = {mood:'rain', auto:false, src:'lofi', vm:70, va:60, dim:true, style:'anime', name:'', ytRecent:[], story:null};
 let room = null;
 try { const s = JSON.parse(localStorage.getItem('yoru') || '{}'); for (const k in st) if (typeof s[k] === typeof st[k]) st[k] = s[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem('yoru', JSON.stringify(st)); } catch (e) {} };
@@ -874,6 +906,7 @@ function frameLoop(now) {
   const dt = Math.min(.1, (now - (lastT || now))/1000); lastT = now; lastDraw = now;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   if (sstate) SC[scene].draw(ctx, sstate, now/1000, dt);
+  drawCat(ctx, now/1000);
   if (ytRect) drawScreen(ctx, now/1000);
   post(now);
   if (snapA > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = snapA; ctx.drawImage(snap, 0, 0); ctx.globalAlpha = 1; snapA -= dt/1.6; }
@@ -1191,6 +1224,7 @@ function tick() {
   } else { $('bSleep').textContent = 'Sleep: off'; $('bSleep').classList.remove('on'); $('sleepPill').hidden = true; }
   $('soundPill').hidden = !(ac && playing && ac.state !== 'running');
   updPrayer();
+  updStory();
   const Fv = fview();
   const full = Fv.mode === 'focus' ? 1500 : 300;
   $('bFocus').textContent = (Fv.run ? 'Pause ' : Fv.left === full && Fv.mode === 'focus' ? 'Focus ' : 'Resume ') + mmss(Fv.left);
@@ -1461,7 +1495,7 @@ async function joinRoom(code, create) {
   if (room) leaveRoom();
   const me = {id:myId, name, joinedAt:Date.now()};
   room = {code, me, members:[me], state:null, t:null, creating:create};
-  if (create) room.state = {v:Date.now(), mood:st.mood, startAt:Date.now() + 700, seed:(Math.random()*2**31)|0, focus:{run:false, mode:'focus', left:1500, endsAt:0}, yt:null};
+  if (create) room.state = {v:Date.now(), mood:st.mood, startAt:Date.now() + 700, seed:(Math.random()*2**31)|0, focus:{run:false, mode:'focus', left:1500, endsAt:0}, yt:null, story:null};
   rStatus(create ? 'Opening your room…' : `Joining ${code}…`); renderRoom();
   const h = {
     msg:d => {
@@ -1501,7 +1535,7 @@ function roomPatch(patch) {
 function leaveRoom() {
   if (!room) return;
   try { room.t && room.t.leave(); } catch (e) {}
-  room = null; E.run = false; E.anchor = null; E.seed = (Math.random()*2**31)|0;
+  room = null; lastCh = -1; E.run = false; E.anchor = null; E.seed = (Math.random()*2**31)|0;
   if (location.hash.startsWith('#room-')) history.replaceState(null, '', location.pathname + location.search);
   renderRoom(); tick();
 }
@@ -1682,6 +1716,133 @@ $('ytRecent').addEventListener('click', e => { const b = e.target.closest('butto
 renderRecent();
 
 resize = (orig => function () { orig(); placeScreen(); })(resize);
+
+/* ================= story mode: Kuro's Night ================= */
+const STORY = {title:"Kuro's Night", ch:[
+  {mood:'roof', name:'The Rooftop', lines:[
+    'The city was turning gold when Kuro woke up on the rooftop.',
+    'Somewhere below, a radio played the same song as yesterday.',
+    'Kuro stretched, counted the first three stars, and decided tonight would be different.',
+    'Tonight, Kuro would find out where the trains go.']},
+  {mood:'rain', name:'The Window', lines:[
+    'By the time Kuro reached the old window, the rain had started.',
+    'Neon signs blinked pink and blue, as if they were talking to each other.',
+    'Kuro waited on the sill, listening to every drop find its way down the glass.',
+    'When the rain softened, the street smelled like something new.']},
+  {mood:'cafe', name:'The Café', lines:[
+    'A small café was still open, its lamps swaying in the warm air.',
+    'Someone had left a saucer of milk by the counter. Nobody saw who.',
+    "Kuro drank it slowly, the way you do when you know you're welcome.",
+    'Outside, the last train hummed toward the station.']},
+  {mood:'train', name:'The Last Train', lines:[
+    'The doors slid open, and Kuro hopped on before anyone could say no.',
+    'The city ran past the window in long ribbons of light.',
+    'A tired student smiled at Kuro, then fell asleep against the glass.',
+    'Kuro stayed awake. Every stop was a place Kuro had never been.']},
+  {mood:'beach', name:'The Sea', lines:[
+    'The train ended where the city did, right at the edge of the sea.',
+    'The moon laid a silver path across the water, almost close enough to walk on.',
+    'Kuro sat in the cool sand and let the waves keep time.',
+    'For a while, nothing needed to happen at all.']},
+  {mood:'halo', name:'The Wish', lines:[
+    'A ring of light appeared above the pink clouds, quiet and bright.',
+    "Kuro had heard about it: one wish, if you're patient.",
+    'Kuro didn\'t wish for anything big. Just a warm place, and someone to come home to.',
+    'The birds were flying home. Kuro decided to follow them.']},
+  {mood:'space', name:'The Dream', lines:[
+    'On the way back, Kuro curled up for a moment and began to dream.',
+    'In the dream, the stars were close enough to bat at.',
+    'A ringed planet turned slowly, as if it were showing off.',
+    'Kuro floated there, perfectly calm, until a soft light called from far away.']},
+  {mood:'study', name:'Home', lines:[
+    'The soft light was a desk lamp, glowing in a window left open.',
+    'Inside, someone was studying late, a mug of tea going cold beside them.',
+    'They looked up, smiled, and moved their books to make room.',
+    'Kuro curled up by the lamp. Outside, the city kept singing. Goodnight.']}
+]};
+const PACES = [['quick', 'Quick', 2, '2 min a chapter, about 16 min'], ['evening', 'One evening', 20, '20 min a chapter, under 3 hours'], ['night', 'Whole night', 60, '1 hour a chapter, 8 hours']];
+let storyPace = 'evening', lastCh = -1, lastLine = '', endShown = 0, cardT = null;
+const storyObj = () => room && room.state ? room.state.story : st.story;
+function setStory(S) { if (room && room.state) roomPatch({story:S}); else { st.story = S; save(); } lastCh = -1; updStory(); renderStory(); }
+function storyNow() {
+  const S = storyObj(); if (!S) return null;
+  const per = S.pace*60000, el = Date.now() - S.start, ch = Math.floor(el/per);
+  if (ch >= STORY.ch.length) return {done:true, S};
+  if (ch < 0) return null;
+  const frac = (el % per)/per, L = STORY.ch[ch].lines.length;
+  return {S, ch, per, el, line:Math.min(L - 1, Math.floor(frac*L))};
+}
+function showCard(small, big) {
+  $('cardSmall').textContent = small; $('cardBig').textContent = big;
+  const c = $('storyCard'); c.classList.add('show'); clearTimeout(cardT); cardT = setTimeout(() => c.classList.remove('show'), 6500);
+}
+function storyMood(mood) {
+  if (room && room.state) { if (amOldest() && room.state.mood !== mood) roomPatch({mood, startAt:Date.now() + 700}); }
+  else if (st.mood !== mood) { st.auto = false; st.mood = mood; save(); applyMood(mood); }
+}
+let storyCatOn = false;
+function updStory() {
+  const s = storyNow(), box = $('story'), pill = $('storyPill');
+  if (!s) { box.hidden = true; pill.hidden = true; storyCatOn = false; lastCh = -1; return; }
+  if (s.done) {
+    box.hidden = true; pill.hidden = true; storyCatOn = false;
+    if (endShown !== s.S.start) { endShown = s.S.start; showCard('The end', 'Goodnight, Kuro'); }
+    if (room && room.state) { if (amOldest()) roomPatch({story:null}); } else { st.story = null; save(); }
+    renderStory(); return;
+  }
+  const C = STORY.ch[s.ch];
+  if (s.ch !== lastCh) { lastCh = s.ch; showCard(`Chapter ${s.ch + 1} of ${STORY.ch.length}`, C.name); storyMood(C.mood); renderStory(); }
+  storyCatOn = true;
+  box.hidden = false; pill.hidden = false; pill.textContent = `Kuro's Night · ${s.ch + 1}/${STORY.ch.length}`;
+  const key = s.ch + '-' + s.line, el = $('storyLine');
+  if (key !== lastLine) {
+    lastLine = key; el.classList.add('out');
+    setTimeout(() => { const n = storyNow(); if (n && !n.done) el.textContent = STORY.ch[n.ch].lines[n.line]; el.classList.remove('out'); }, 1200);
+  }
+}
+function renderStory() {
+  const s = storyNow(), on = !!(s && !s.done);
+  $('sPace').innerHTML = PACES.map(([k, n, , d]) => `<button data-p="${k}" class="${k === storyPace ? 'on' : ''}" title="${d}">${n}</button>`).join('');
+  $('sPaceNote').textContent = PACES.find(p => p[0] === storyPace)[3];
+  $('sStart').textContent = on ? 'Restart from chapter 1' : 'Start the story';
+  $('sNext').hidden = !on; $('sStop').hidden = !on;
+  $('sList').innerHTML = STORY.ch.map((c, i) => `<li class="${on && s.ch === i ? 'now' : on && i < s.ch ? 'past' : ''}">${c.name}</li>`).join('');
+}
+const openStory = () => { renderStory(); $('ssheet').hidden = false; };
+$('bStory').onclick = openStory; $('storyPill').onclick = openStory;
+$('sClose').onclick = () => { $('ssheet').hidden = true; };
+$('ssheet').addEventListener('click', e => { if (e.target.id === 'ssheet') $('ssheet').hidden = true; });
+$('sPace').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; storyPace = b.dataset.p;
+  const s = storyNow();
+  if (s && !s.done) { const pace = PACES.find(p => p[0] === storyPace)[2], frac = s.el/s.per; setStory({start:Date.now() - frac*pace*60000, pace}); }
+  renderStory();
+});
+$('sStart').onclick = () => { if (!ac) start(); setStory({start:Date.now(), pace:PACES.find(p => p[0] === storyPace)[2]}); $('ssheet').hidden = true; };
+$('sNext').onclick = () => { const s = storyNow(); if (!s || s.done) return; setStory({...s.S, start:s.S.start - (s.per - (s.el % s.per)) + 50}); };
+$('sStop').onclick = () => { setStory(null); };
+{ const S = st.story; if (S) { const p = PACES.find(x => x[2] === S.pace); if (p) storyPace = p[0]; } }
+
+/* Kuro in each scene */
+const CATPOS = {
+  roof:() => [W*.42, H*.755, H*.06], cafe:() => [W*.53, H*.8, H*.07], train:() => [W*.4, H*.74, H*.08],
+  beach:() => [W*.6, H*.825, H*.06], halo:() => [W*.165, H*.335, H*.05], space:() => [W/2, H - Math.max(70, H*.09), H*.06], study:() => [W*.7, H*.8, H*.065]
+};
+function drawCat(c, t) {
+  if (!storyCatOn || !CATPOS[scene]) return;
+  const S = storyNow(); if (!S || S.done || STORY.ch[S.ch].mood !== scene) return;
+  const [cx, by, s] = CATPOS[scene]();
+  c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = '#07050d';
+  c.beginPath(); c.ellipse(cx, by - s*.42, s*.5, s*.44, 0, 0, 7); c.fill();
+  c.beginPath(); c.arc(cx - s*.08, by - s*.98, s*.3, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(cx - s*.36, by - s*1.1); c.lineTo(cx - s*.3, by - s*1.46); c.lineTo(cx - s*.08, by - s*1.24); c.fill();
+  c.beginPath(); c.moveTo(cx + s*.2, by - s*1.1); c.lineTo(cx + s*.15, by - s*1.46); c.lineTo(cx - s*.06, by - s*1.25); c.fill();
+  c.strokeStyle = '#07050d'; c.lineWidth = s*.11; c.lineCap = 'round'; c.beginPath();
+  c.moveTo(cx + s*.4, by - s*.12); c.quadraticCurveTo(cx + s*.95, by - s*.04, cx + s*1.05, by - s*(.25 + .16*Math.sin(t*1.3))); c.stroke();
+  c.strokeStyle = byId(scene).acc; c.globalAlpha = .55; c.lineWidth = 1.5;
+  c.beginPath(); c.arc(cx - s*.08, by - s*.98, s*.3, Math.PI*1.1, Math.PI*1.75); c.stroke();
+  c.beginPath(); c.ellipse(cx, by - s*.42, s*.5, s*.44, 0, Math.PI*1.15, Math.PI*1.7); c.stroke(); c.globalAlpha = 1;
+}
 
 applyStyle(st.style); applyMood(st.mood); setSrc(st.src); tick();
 requestAnimationFrame(frameLoop);

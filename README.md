@@ -38,6 +38,17 @@ Any mood can be shown in any of six styles:
 - In a group room, everyone switches to the same video, and play, pause and position stay in sync
 - Some videos can't be embedded (their owners turned it off); the app tells you when that happens
 
+## Story mode: Kuro's Night
+
+An original ambient story about a little black cat named Kuro, told across one night in eight chapters:
+The Rooftop, The Window, The Café, The Last Train, The Sea, The Wish, The Dream and Home.
+
+- Each chapter switches to its mood (with matching music), shows a title card, and adds Kuro to the scene
+- Short narration lines fade in at the bottom as the chapter goes on
+- Pace: Quick (2 min a chapter), One evening (20 min) or Whole night (1 hour)
+- Skip to the next chapter or stop anytime
+- In a group room, everyone follows the same chapter at the same time
+
 ## Group rooms
 
 Listen together with friends on different devices:
