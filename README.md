@@ -1,0 +1,41 @@
+# Yoru Radio
+
+An anime-style lofi station made to run in the background on an iPad (or in any browser). "Yoru" means "night" in Japanese.
+
+## Moods
+
+Each mood has its own animated scene, generated music and ambient sounds:
+
+| Mood | Scene | Sound |
+| --- | --- | --- |
+| Rainy night | City window in the rain, neon signs, a cat on the sill | Jazzy chords, rain, distant traffic |
+| Late-night study | Moonlit window, desk lamp, steaming mug | Mellow piano, night crickets |
+| Sunset drive | Hills and power lines rolling past a car window | Upbeat lofi, road hum, wind |
+| Snow cabin | Snowy pine forest, firelight flicker | Soft brushes, crackling fire, wind |
+| Space drift | Ringed planet through a porthole, shooting stars | Dreamy pads, low drone |
+| Rooftop chill | Dusk skyline, clouds, blinking antenna lights | Head-nod lofi, city air |
+
+## Features
+
+- Lofi beats generated live with the Web Audio API, so they never loop exactly
+- Three sound sources: lofi beats, ambience only, or your own songs (stored in the browser)
+- Separate music and ambience volume
+- "Auto by time" picks a mood for the time of day
+- Big clock, 25/5 focus timer with a chime, 30/60/90-minute sleep timer
+- Night dimming from 11pm to 6am
+- Controls hide themselves; tap the screen to show them
+- Works in landscape and portrait
+
+## Run it
+
+It's a single file with no build step. Open `index.html` in a browser, or serve the folder:
+
+```bash
+python3 -m http.server 8000
+```
+
+On an iPad, open it in Safari, then use Share → Add to Home Screen. Set Auto-Lock to Never so the screen stays on.
+
+## Tech
+
+Plain HTML, CSS and JavaScript. The scenes are drawn on a `<canvas>`, and all music and ambience are synthesized in the browser.
